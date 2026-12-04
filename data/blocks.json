@@ -1,0 +1,35 @@
+[
+  {
+    "id": "shrub",
+    "name": "Shrub",
+    "category": "plant",
+    "colour": "#6fbf5a",
+    "placeable_on": ["soil"],
+    "max_health": 100,
+    "resources": {
+      "energy": { "max": 100, "start": 60, "drain": 0.3, "gain_from": "light", "gain": 0.8 },
+      "water":  { "max": 100, "start": 60, "drain": 0.2, "gain_from": "tile.moisture", "gain": 0.4, "tile_cost": 0.05 },
+      "food":   { "max": 100, "start": 60, "drain": 0.1, "gain_from": "tile.nutrients", "gain": 0.3, "tile_cost": 0.08 }
+    },
+    "growth": {
+      "min": 10,
+      "base": 30,
+      "optimal": 70,
+      "tiers": [
+        { "id": "seedling", "ticks": 200 },
+        { "id": "shrub", "ticks": 400, "produces": { "block": "shrub_seed", "every_ticks": 300, "radius": 1 } }
+      ]
+    }
+  },
+  {
+    "id": "shrub_seed",
+    "name": "Shrub seed",
+    "category": "seed",
+    "colour": "#c9a66b",
+    "placeable_on": ["soil"],
+    "sprouts_into": "shrub",
+    "sprout_needs": { "tile.moisture": 30, "tile.nutrients": 20, "light": 0.5 },
+    "sprout_ticks": 120,
+    "expires_ticks": 1200
+  }
+]

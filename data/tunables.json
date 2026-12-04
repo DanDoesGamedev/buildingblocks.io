@@ -1,4 +1,34 @@
 {
-  "background": "#070b18",
-  "accent": "#22d3ee"
+  "background": "#0d1a12",
+  "accent": "#8bd17c",
+
+  "tile_size_px": 48,
+  "grid_width": 16,
+  "grid_height": 12,
+
+  "ticks_per_second": 4,
+  "speed_steps": [0, 1, 2, 4],
+
+  "ticks_per_day": 240,
+  "day_phases": [
+    { "id": "morning", "share": 0.15, "light": 0.6 },
+    { "id": "day",     "share": 0.45, "light": 1.0 },
+    { "id": "evening", "share": 0.15, "light": 0.3 },
+    { "id": "night",   "share": 0.25, "light": 0.0 }
+  ],
+
+  "health_loss_per_tick": 0.5,
+  "health_gain_per_tick": 0.25,
+  "decay_nutrients_on_death": 40,
+  "tile_nutrient_regen_per_tick": 0.02,
+  "tile_moisture_regen_per_tick": 0.02,
+
+  "camera_pan_speed": 600,
+  "camera_zoom_min": 0.5,
+  "camera_zoom_max": 2.5,
+  "camera_zoom_step": 0.1,
+
+  "idle_squish_amount": 0.04,
+  "idle_squish_hz": 0.8,
+  "warning_colour": "#ff5d5d"
 }

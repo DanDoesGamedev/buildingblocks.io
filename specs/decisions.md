@@ -4,4 +4,12 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 
 | Date | Decision | Why | Supersedes |
 |---|---|---|---|
-| YYYY-MM-DD | | | |
+| 2026-12-04 | Repo `buildingblocks.io` from the DDGD.io template, private, hub status `wip` | Dan's choice; hub shows only public repos | |
+| 2026-12-04 | Stack: vanilla JS + canvas, 2D top-down (provisional, see open question) | Template default; no build step; matches no-3D constraint | |
+| 2026-12-04 | MVP is a priority cut, not a jam time-box | Dan: "not for a jam" | Earlier 15-hour jam plan |
+| 2026-12-04 | MVP has one plant (shrub) and one tile (soil), but includes seeds | A loop where blocks make blocks needs reproduction; without it the player only maintains a fixed set | Earlier plan's 2-stage shrub with no seeds |
+| 2026-12-04 | Fail state = ecosystem collapse; no forced win, score = days survived | Notion *Developing MVP Plan*: sandbox, only loss is a world that cannot support life | Earlier "keep 5 plants alive 10 days" goal |
+| 2026-12-04 | Tiers are milestones, each with an Epic issue; one issue per block, tile or creature | CLAUDE.md: one issue = one thing; content rows parallelise across agent sessions | |
+| 2026-12-04 | Extra creature roster (Bananaconda etc.) is one backlog issue | No mechanics specified yet; per-creature issues would be empty | |
+| 2026-12-04 | Rudimentary creature framework + Core/Star Worm move into Tier 2 | Dan (ChatGPT notes): creatures too risky for MVP, a rudimentary version can be early Tier 2; worms need least pathing | Creature framework in Tier 5 |
+| 2026-12-04 | MVP plant is the shrub, not a tree | Trees need trunk/branch/leaf networks (multi-block); ChatGPT plan's tree MVP rejected | ChatGPT Tier 1 |

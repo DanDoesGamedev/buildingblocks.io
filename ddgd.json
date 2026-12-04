@@ -1,7 +1,7 @@
 {
-  "title": "New Game",
-  "tag": "Genre · browser",
-  "detail": "One sentence that sells the game on the hub card.",
+  "title": "Building Blocks",
+  "tag": "Cozy ecosystem sim · browser",
+  "detail": "Drag living blocks around a garden grid. Their growth and decay reshape the soil beneath; keep the ecosystem alive.",
   "status": "wip",
   "order": 100
 }

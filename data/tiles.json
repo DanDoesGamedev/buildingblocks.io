@@ -1,0 +1,11 @@
+[
+  {
+    "id": "soil",
+    "name": "Soil",
+    "colour": "#5a4030",
+    "start": { "moisture": 60, "nutrients": 50 },
+    "max": { "moisture": 100, "nutrients": 100 },
+    "growth_mult": 1.0,
+    "placeable": true
+  }
+]
