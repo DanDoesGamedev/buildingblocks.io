@@ -6,7 +6,7 @@ import { newGame } from './js/sim/opening.js';
 import { render } from './js/render.js';
 import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
-import { blockAt, moveBlock, addBlock, blockRow } from './js/sim/blocks.js';
+import { blockAt, moveBlock, addBlock, blockRow, canDrag } from './js/sim/blocks.js';
 import { updateTooltip } from './js/ui/tooltip.js';
 import { buildViewButtons } from './js/ui/views.js';
 import { updateInfoBar } from './js/ui/infobar.js';
@@ -87,7 +87,7 @@ canvas.addEventListener('pointerdown', e => {
     view.selected = tile;
     // Press on a block picks it up; it follows the cursor as a ghost until release.
     const block = tile && blockAt(world, tile.x, tile.y);
-    if (block) {
+    if (block && canDrag(world, block)) {
       view.dragging = { block };
       canvas.setPointerCapture(e.pointerId);
     }

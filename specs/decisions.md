@@ -23,3 +23,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-05 | Collapse needs the guard spent; a seed only counts as hope if some free tile (its own or a drag target) meets its non-light sprout needs | The player can still save a game by dragging a seed; light returns each morning | |
 | 2026-12-05 | Shrubs now die of age: reproduce 1200 ticks, stagnant 480, then death (`growth.lifecycle`) | #33 | "Last growth tier is the mature form: no age death in Tier 1" |
 | 2026-12-05 | Shrub lifecycle: 2 cycles of 720 reproduce + 240 stagnant (~8 days mature) | #34; starting values for playtest 1 | 1200/480 single cycle (#33) |
+| 2026-12-05 | Bush: two orthogonally adjacent reproducing shrubs merge by an `events.json` mtth row (`merge` effect) into one bush on one tile; bush is `impassable`, `draggable: false`, `shades` | Single-tile keeps the grid model; merging frees a tile; rooted so it is a commitment |  |

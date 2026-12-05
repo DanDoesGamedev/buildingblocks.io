@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "shrubs_merge",
+    "block": "shrub",
+    "trigger": {
+      "type": "mtth",
+      "ticks": 480,
+      "phase": "reproduce"
+    },
+    "effect": {
+      "rule": "merge",
+      "with": "shrub",
+      "with_phase": "reproduce",
+      "into": "bush"
+    }
+  }
+]

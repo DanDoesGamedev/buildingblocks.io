@@ -79,3 +79,12 @@ export function dropNear(world, id, x, y, radius) {
 export function ageSystem(world) {
   for (const block of world.blocks.values()) block.age++;
 }
+
+// #35 Rows can be `impassable` (creatures cannot enter; nothing can be dropped there anyway) and
+// `draggable: false` (rooted: the player cannot pick it up).
+export const canDrag = (world, block) => blockRow(world, block.id).draggable !== false;
+
+export function isPassable(world, x, y) {
+  const b = blockAt(world, x, y);
+  return !b || !blockRow(world, b.id).impassable;
+}

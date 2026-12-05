@@ -8,7 +8,7 @@
 // tick and mtth may add `phase` to fire only while the block is in that life phase.
 // Effects are named rule functions in EFFECTS; other modules add theirs with registerEffect().
 import { clamp, tileAt, tileType } from './world.js';
-import { allBlocks, blockAt, dropNear } from './blocks.js';
+import { allBlocks, blockAt, dropNear, removeBlock, addBlock, blockRow } from './blocks.js';
 
 export const EFFECTS = {
   // Change one attribute of the block's tile, clamped to the tile type's range.
@@ -20,6 +20,18 @@ export const EFFECTS = {
   // Drop a block on a random free tile within radius.
   spawn(world, subject, p) {
     dropNear(world, p.block, subject.x, subject.y, p.radius ?? 1);
+  },
+  // #35 Merge with an orthogonal neighbour { with, into, with_phase? }: both go, `into` takes the subject's tile.
+  merge(world, subject, p) {
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const other = blockAt(world, subject.x + dx, subject.y + dy);
+      if (!other || other.id !== p.with || (p.with_phase && other.phase !== p.with_phase)) continue;
+      removeBlock(world, subject);
+      removeBlock(world, other);
+      addBlock(world, p.into, subject.x, subject.y);
+      world.events.push({ type: 'merge', tick: world.tick, id: p.into, x: subject.x, y: subject.y, from: [other.x, other.y] });
+      return;
+    }
   },
 };
 
