@@ -1,5 +1,5 @@
 // Plant rules. Each export ending in System runs once per tick (see step.js).
-import { clamp, tileAt } from './world.js';
+import { clamp, tileAt, tileType } from './world.js';
 import { blockRow, allBlocks, removeBlock } from './blocks.js';
 
 // Where a resource's gain comes from: "light" or "tile.<attribute>".
@@ -32,17 +32,56 @@ export function resourceSystem(world) {
   }
 }
 
-// #20 Health. Falls while any resource is empty; recovers while none are.
-// At 0 the plant dies: it is removed and a 'death' event is queued for other rules and effects.
+// Need level: the emptiest resource as a percentage (0-100). The scarcest need limits the plant.
+export function needLevel(world, block) {
+  const row = blockRow(world, block.id);
+  let lowest = 100;
+  for (const [k, spec] of Object.entries(row.resources)) lowest = Math.min(lowest, (block.res[k] / spec.max) * 100);
+  return lowest;
+}
+
+// #20 + #21 Health, using the row's growth thresholds when it has them:
+//   need below min      -> health falls
+//   need min..base      -> health holds
+//   need base and above -> health recovers
+// A row without growth thresholds falls only when a resource is empty.
 export function healthSystem(world) {
   const t = world.data.tunables;
   for (const block of allBlocks(world)) {
     if (block.health === undefined || !block.res) continue;
     const row = blockRow(world, block.id);
-    const starving = Object.values(block.res).some(v => v <= 0);
-    const delta = starving ? -t.health_loss_per_tick : t.health_gain_per_tick;
+    const need = needLevel(world, block);
+    const min = row.growth?.min ?? 0;
+    const base = row.growth?.base ?? 0;
+    let delta = 0;
+    if (need <= 0 || need < min) delta = -t.health_loss_per_tick;
+    else if (need >= base) delta = t.health_gain_per_tick;
     block.health = clamp(block.health + delta, 0, row.max_health);
     if (block.health <= 0) kill(world, block);
+  }
+}
+
+// #21 Growth. Rate is 0 below base and rises linearly to 1 at optimal; the tile's growth_mult scales it.
+// A tier advances after its `ticks` at full rate. The last tier is the mature form: progress stops there.
+export function growthRate(world, block) {
+  const g = blockRow(world, block.id).growth;
+  const need = needLevel(world, block);
+  if (need < g.base) return 0;
+  return Math.min(1, (need - g.base) / (g.optimal - g.base));
+}
+
+export function growthSystem(world) {
+  for (const block of allBlocks(world)) {
+    const g = blockRow(world, block.id).growth;
+    if (!g || !block.res) continue;
+    const tier = g.tiers[block.tier];
+    const mult = tileType(world, tileAt(world, block.x, block.y)).growth_mult ?? 1;
+    block.progress = Math.min(tier.ticks, block.progress + growthRate(world, block) * mult);
+    if (block.progress >= tier.ticks - 1e-9 && block.tier < g.tiers.length - 1) {
+      block.tier++;
+      block.progress = 0;
+      world.events.push({ type: 'grow', tick: world.tick, id: block.id, x: block.x, y: block.y, tier: block.tier });
+    }
   }
 }
 

@@ -4,7 +4,7 @@ import { loadData } from './helpers.mjs';
 import { createWorld, tileAt } from '../js/sim/world.js';
 import { addBlock, blockAt } from '../js/sim/blocks.js';
 import { step } from '../js/sim/step.js';
-import { resourceSystem } from '../js/sim/plants.js';
+import { resourceSystem, healthSystem, needLevel } from '../js/sim/plants.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
@@ -67,4 +67,32 @@ test('#20 a hurt shrub on a rich tile in daylight recovers', () => {
   shrub.health = 40;
   for (let i = 0; i < 100; i++) step(world);
   assert.ok(shrub.health > 40, `health ${shrub.health}`);
+});
+
+const fill = (shrub, row) => { for (const k in row.resources) shrub.res[k] = row.resources[k].max; };
+
+test('#21 seedling becomes shrub after its tier ticks at optimal needs', () => {
+  const { world, shrub, row } = setup();
+  const ticks = row.growth.tiers[0].ticks;
+  for (let i = 0; i < ticks - 1; i++) { fill(shrub, row); step(world); }
+  assert.equal(shrub.tier, 0);
+  fill(shrub, row); step(world);
+  assert.equal(shrub.tier, 1);
+  assert.equal(row.growth.tiers[shrub.tier].id, 'shrub');
+});
+
+test('#21 no growth below base; health holds between min and base, falls below min', () => {
+  const { world, shrub, row } = setup();
+  const g = row.growth;
+  const setNeed = pct => { for (const k in row.resources) shrub.res[k] = (row.resources[k].max * pct) / 100; };
+  shrub.health = 50;
+  setNeed((g.min + g.base) / 2);
+  assert.ok(needLevel(world, shrub) > g.min && needLevel(world, shrub) < g.base);
+  healthSystem(world);
+  assert.equal(shrub.health, 50, 'holds');
+  const before = shrub.progress;
+  setNeed(g.base - 1); step(world);
+  assert.equal(shrub.progress, before, 'no growth below base');
+  setNeed(g.min - 1); healthSystem(world);
+  assert.ok(shrub.health < 50, 'falls below min');
 });

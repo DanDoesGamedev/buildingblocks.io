@@ -15,3 +15,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-04 | MVP plant is the shrub, not a tree | Trees need trunk/branch/leaf networks (multi-block); ChatGPT plan's tree MVP rejected | ChatGPT Tier 1 |
 | 2026-12-05 | Tile start values vary in smooth patches (`tile_start_jitter`, seeded) | Uniform soil leaves no better tile to move a shrub to, so the hook cannot be tested | |
 | 2026-12-05 | Sim lives in `js/sim/` as pure modules with `node --test` tests; CI runs them via `npm test` | Headless, deterministic checks for each issue's Done-when | |
+| 2026-12-05 | Need level = emptiest resource as %; health falls below `min`, holds `min`..`base`, recovers at `base`+; growth 0 below `base`, linear to full at `optimal` | #21 "no health loss above min"; one scarce need limits the plant (Liebig) | #20 empty/not-empty rule |
+| 2026-12-05 | Last growth tier is the mature form: no age death in Tier 1 | No tier issue specifies old age or stagnation; revisit at playtest 1 | |
