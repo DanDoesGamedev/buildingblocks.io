@@ -121,9 +121,26 @@ test('#33 old shrubs seed, go stagnant (no seeding, no recovery), then die of ag
   const seededWhileReproducing = seeds();
   assert.ok(seededWhileReproducing > 0, 'seeded');
   shrub.health = 50;
+  life.cycles = 1; // this test is about one round; #34 covers several
   while (blockAt(world, 8, 6) === shrub) { fill(shrub, row); step(world); ticks++; }
   assert.equal(seeds(), seededWhileReproducing, 'no seeds while stagnant');
   assert.ok(shrub.health <= 50, 'no recovery while stagnant');
-  assert.equal(ticks, life.reproduce_ticks + life.stagnant_ticks + 1);
+  assert.equal(ticks, (life.reproduce_ticks + life.stagnant_ticks) * (life.cycles ?? 1) + 1);
   assert.ok(world.events.some(e => e.type === 'death' && e.cause === 'age'));
+});
+
+test('#34 a 2-cycle plant seeds twice (once per reproduce phase), then dies', () => {
+  const data = loadData();
+  data.tunables.day_phases = [{ id: 'day', share: 1, light: 1 }];
+  const row = data.blocks.find(r => r.id === 'shrub');
+  const tier = row.growth.tiers.at(-1);
+  row.growth.lifecycle = { reproduce_ticks: 100, stagnant_ticks: 50, cycles: 2 };
+  tier.produces.every_ticks = 100;
+  const world = createWorld(data, 5);
+  for (const t of world.grid) Object.assign(t, { moisture: 0, nutrients: 0 });
+  const shrub = addBlock(world, 'shrub', 8, 6);
+  shrub.tier = row.growth.tiers.length - 1;
+  while (blockAt(world, 8, 6) === shrub) { fill(shrub, row); step(world); }
+  assert.equal(world.events.filter(e => e.type === 'produce').length, 2);
+  assert.equal(world.events.filter(e => e.type === 'phase' && e.phase === 'reproduce').length, 2);
 });

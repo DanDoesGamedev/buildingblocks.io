@@ -55,8 +55,9 @@
         }
       ],
       "lifecycle": {
-        "reproduce_ticks": 1200,
-        "stagnant_ticks": 480
+        "reproduce_ticks": 720,
+        "stagnant_ticks": 240,
+        "cycles": 2
       }
     },
     "shape": "circle"

@@ -110,7 +110,7 @@ export function kill(world, block, cause = 'starved') {
 //   growing   -> until the last growth tier
 //   reproduce -> reproduce_ticks: the tier's `produces` rule runs
 //   stagnant  -> stagnant_ticks: no reproducing, no health recovery, drains continue
-//   then death from old age (decay as usual).
+//   then another reproduce/stagnant round while cycles remain (#34), else death from old age.
 // Rows without lifecycle stay mature for ever (Tier 1 behaviour).
 export function lifecycleSystem(world) {
   for (const block of allBlocks(world)) {
@@ -124,7 +124,12 @@ export function lifecycleSystem(world) {
     }
     block.phaseTicks++;
     if (block.phase === 'reproduce' && block.phaseTicks >= life.reproduce_ticks) enterPhase(world, block, 'stagnant');
-    else if (block.phase === 'stagnant' && block.phaseTicks >= life.stagnant_ticks) kill(world, block, 'age');
+    else if (block.phase === 'stagnant' && block.phaseTicks >= life.stagnant_ticks) {
+      // #34 Activity cycles: lifecycle.cycles reproduce/stagnant rounds (default 1) before old age.
+      block.cycle = (block.cycle ?? 1) + 1;
+      if (block.cycle <= (life.cycles ?? 1)) enterPhase(world, block, 'reproduce');
+      else kill(world, block, 'age');
+    }
   }
 }
 
