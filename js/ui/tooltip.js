@@ -1,7 +1,7 @@
 // #26 Hover tooltip: block stats if a block is under the cursor, else tile stats.
 import { blockAt, blockRow } from '../sim/blocks.js';
-import { tileType } from '../sim/world.js';
-import { growthRate } from '../sim/plants.js';
+import { tileType, tileAt } from '../sim/world.js';
+import { growthRate, temperatureMult } from '../sim/plants.js';
 import { stageOf } from '../sim/stages.js';
 
 const OFFSET = 14;
@@ -33,7 +33,8 @@ export function tooltipLines(world, tile) {
       const stage = block.phase && block.phase !== 'growing' ? block.phase : 'mature';
       lines.push(`Tier ${tier.id} · ${last ? stage : `growth ${n((block.progress / tier.ticks) * 100)}%`}`);
       if (row.growth.lifecycle) lines.push(`Age ${(block.age / world.data.tunables.ticks_per_day).toFixed(1)} days`);
-      if (!last) lines.push(`Growth rate ${n(growthRate(world, block) * 100)}%`);
+      if (!last) lines.push(`Growth rate ${n(growthRate(world, block) * temperatureMult(world, block) * 100)}%`);
+      if (temperatureMult(world, block) < 1) lines.push(`Too ${tileAt(world, block.x, block.y).temperature < row.temperature.min ? 'cold' : 'hot'}: growth ×${row.temperature.outside_mult}`);
     }
     if (row.sprouts_into) {
       lines.push(`Sprouting ${n((block.sprout / row.sprout_ticks) * 100)}%`);
@@ -47,6 +48,7 @@ export function tooltipLines(world, tile) {
     `Moisture ${n(tile.moisture)} / ${type.max.moisture} ${stageText(world, 'moisture', tile.moisture)}`,
     `Nutrients ${n(tile.nutrients)} / ${type.max.nutrients}`,
     `Light ${n(tile.light * 100)}%`,
+    `Temperature ${n(tile.temperature)}° ${stageText(world, 'temperature', tile.temperature)}`,
   ];
 }
 

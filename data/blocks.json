@@ -61,7 +61,12 @@
         "cycles": 2
       }
     },
-    "shape": "circle"
+    "shape": "circle",
+    "temperature": {
+      "min": 10,
+      "max": 30,
+      "outside_mult": 0.4
+    }
   },
   {
     "id": "bush",
@@ -124,6 +129,11 @@
         "stagnant_ticks": 480,
         "cycles": 1
       }
+    },
+    "temperature": {
+      "min": 8,
+      "max": 32,
+      "outside_mult": 0.5
     }
   },
   {

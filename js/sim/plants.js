@@ -80,12 +80,21 @@ export function growthRate(world, block) {
   return Math.min(1, (need - g.base) / (g.optimal - g.base));
 }
 
+// #39 A row's temperature { min, max, outside_mult }: growth is multiplied by outside_mult
+// while the tile is colder than min or warmer than max. No row field: no effect.
+export function temperatureMult(world, block) {
+  const range = blockRow(world, block.id).temperature;
+  if (!range) return 1;
+  const v = tileAt(world, block.x, block.y).temperature;
+  return v < range.min || v > range.max ? range.outside_mult : 1;
+}
+
 export function growthSystem(world) {
   for (const block of allBlocks(world)) {
     const g = blockRow(world, block.id).growth;
     if (!g || !block.res) continue;
     const tier = g.tiers[block.tier];
-    const mult = tileType(world, tileAt(world, block.x, block.y)).growth_mult ?? 1;
+    const mult = (tileType(world, tileAt(world, block.x, block.y)).growth_mult ?? 1) * temperatureMult(world, block);
     block.progress = Math.min(tier.ticks, block.progress + growthRate(world, block) * mult);
     if (block.progress >= tier.ticks - 1e-9 && block.tier < g.tiers.length - 1) {
       block.tier++;

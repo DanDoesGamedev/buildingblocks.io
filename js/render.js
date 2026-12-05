@@ -38,7 +38,7 @@ export function render(ctx, world, cam, view) {
   for (const tile of world.grid) {
     const type = tileType(world, tile);
     if (mode.tile) {
-      ctx.fillStyle = mix(mode.low, mode.high, share(tile, mode.tile, type));
+      ctx.fillStyle = mix(mode.low, mode.high, share(tile, mode.tile, type, mode.max));
     } else {
       // Standard view: wetter soil is darker.
       const wet = tile.moisture / type.max.moisture;

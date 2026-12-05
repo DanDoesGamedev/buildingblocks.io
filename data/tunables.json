@@ -13,10 +13,10 @@
 
   "ticks_per_day": 240,
   "day_phases": [
-    { "id": "morning", "share": 0.15, "light": 0.6 },
-    { "id": "day",     "share": 0.45, "light": 1.0 },
-    { "id": "evening", "share": 0.15, "light": 0.3 },
-    { "id": "night",   "share": 0.25, "light": 0.0 }
+    { "id": "morning", "temperature": 12, "share": 0.15, "light": 0.6 },
+    { "id": "day", "temperature": 22, "share": 0.45, "light": 1.0 },
+    { "id": "evening", "temperature": 14, "share": 0.15, "light": 0.3 },
+    { "id": "night", "temperature": 5, "share": 0.25, "light": 0.0 }
   ],
   "night_tint_rgb": "8, 14, 40",
   "night_tint_alpha": 0.6,
@@ -34,6 +34,12 @@
       { "id": "dry", "label": "Dry", "max": 40, "icon": "▃" },
       { "id": "wet", "label": "Wet", "max": 75, "icon": "▅" },
       { "id": "very_wet", "label": "Very wet", "max": 100, "icon": "▇" }
+    ],
+    "temperature": [
+      { "id": "very_cold", "label": "Very cold", "max": 5, "icon": "❄" },
+      { "id": "cold", "label": "Cold", "max": 12, "icon": "▽" },
+      { "id": "warm", "label": "Warm", "max": 24, "icon": "△" },
+      { "id": "very_warm", "label": "Very warm", "max": 99, "icon": "☀" }
     ]
   },
   "tile_flip_cooldown": 480,
@@ -52,7 +58,8 @@
     { "id": "standard", "label": "Standard", "key": "KeyZ" },
     { "id": "water", "label": "Water", "key": "KeyX", "tile": "moisture", "resource": "water", "low": "#2b2118", "high": "#3d8bff" },
     { "id": "food", "label": "Food", "key": "KeyC", "tile": "nutrients", "resource": "food", "low": "#2b2118", "high": "#e0a83c" },
-    { "id": "light", "label": "Light", "key": "KeyV", "tile": "light", "resource": "energy", "low": "#14141f", "high": "#ffe36b" }
+    { "id": "light", "label": "Light", "key": "KeyV", "tile": "light", "resource": "energy", "low": "#14141f", "high": "#ffe36b" },
+    { "id": "heat", "label": "Heat", "key": "KeyB", "tile": "temperature", "max": 30, "low": "#2a4b8d", "high": "#e0553c" }
   ],
   "numbers_key": "KeyN",
   "resource_badges": { "energy": "E", "water": "W", "food": "F" }

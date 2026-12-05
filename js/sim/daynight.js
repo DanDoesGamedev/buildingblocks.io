@@ -16,7 +16,12 @@ export function phaseAt(tick, t) {
 // Day 1 starts at tick 0.
 export const dayOf = (tick, t) => Math.floor(tick / t.ticks_per_day) + 1;
 
+// Sets each tile's light and (#39) base temperature from the current phase.
+// Later tiers add proximity (fire) and weather on top of the base temperature.
 export function lightSystem(world) {
-  const light = phaseAt(world.tick, world.data.tunables).light;
-  for (const tile of world.grid) tile.light = light;
+  const phase = phaseAt(world.tick, world.data.tunables);
+  for (const tile of world.grid) {
+    tile.light = phase.light;
+    tile.temperature = phase.temperature ?? 15;
+  }
 }

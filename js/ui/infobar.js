@@ -20,5 +20,5 @@ export function updateInfoBar(el, world, speed) {
   const f = infoFields(world, speed);
   el.innerHTML = `<span>${cap(f.phase)}</span><span>${f.day}</span><span>${f.speed}</span>`
     + `<span>Plants ${f.plants}</span><span>Seeds ${f.seeds}</span>`
-    + `<span class="keys">0-3 speed · WASD/right-drag pan · Q/E zoom · Z X C V views · N numbers</span>`;
+    + `<span class="keys">0-3 speed · WASD/right-drag pan · Q/E zoom · Z X C V B views · N numbers</span>`;
 }

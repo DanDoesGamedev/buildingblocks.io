@@ -1,5 +1,6 @@
 // #27 Overlay views. Each view is a row in tunables.views: { id, label, key, tile?, resource?, low?, high? }.
-// A view with `tile` paints that tile attribute as a low->high heat-map and bars each plant's `resource`.
+// A view with `tile` paints that tile attribute as a low->high heat-map (0..`max`, else the tile max, else 1)
+// and, if it names a `resource`, bars each plant's level of it.
 
 export const mix = (a, b, f) => {
   const pa = parseInt(a.slice(1), 16);
@@ -9,8 +10,8 @@ export const mix = (a, b, f) => {
 };
 
 // Share (0-1) of an attribute's max; light is already 0-1.
-export function share(tile, attr, type) {
-  const max = type.max[attr] ?? 1;
+export function share(tile, attr, type, viewMax) {
+  const max = viewMax ?? type.max[attr] ?? 1;
   return Math.max(0, Math.min(1, tile[attr] / max));
 }
 

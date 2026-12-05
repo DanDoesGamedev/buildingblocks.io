@@ -75,6 +75,7 @@ const fill = (shrub, row) => { for (const k in row.resources) shrub.res[k] = row
 test('#21 seedling becomes shrub after its tier ticks at optimal needs', () => {
   const { world, shrub, row } = setup();
   delete world.tileTypes.soil.flip_to; // base growth rate: no grass bonus (#37)
+  delete row.temperature; // ...and no cold-night slowdown (#39)
   const ticks = row.growth.tiers[0].ticks;
   for (let i = 0; i < ticks - 1; i++) { fill(shrub, row); step(world); }
   assert.equal(shrub.tier, 0);
