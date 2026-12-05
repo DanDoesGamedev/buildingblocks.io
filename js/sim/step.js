@@ -1,6 +1,8 @@
-// One sim tick. Each rule is a system: (world) => void, run in this order.
-// New rules are added to SYSTEMS rather than written into step().
-export const SYSTEMS = [];
+// One sim tick: advance the tick, then run each rule (system) in this order.
+// New rules get their own module and a place in SYSTEMS, not code in step().
+import { lightSystem } from './daynight.js';
+
+export const SYSTEMS = [lightSystem];
 
 export function step(world) {
   world.tick++;

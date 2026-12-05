@@ -1,6 +1,7 @@
 // World state and tile model. Pure: no DOM, so tests can run it headless.
 // Tile types come from data/tiles.json; feel constants from data/tunables.json.
 import { makeRng } from './rng.js';
+import { phaseAt } from './daynight.js';
 
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -20,7 +21,7 @@ export function createWorld(data, seed = 1) {
   const grid = [];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const tile = { x, y, type: type.id, light: 0 };
+      const tile = { x, y, type: type.id, light: phaseAt(0, t).light };
       for (const [k, base] of Object.entries(type.start)) {
         const n = fields[k][y * width + x];
         tile[k] = clamp(base + n * t.tile_start_jitter, 0, type.max[k]);

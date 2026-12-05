@@ -1,5 +1,6 @@
 // Draws the world. Reads state; never changes it.
 import { tileType } from './sim/world.js';
+import { phaseAt } from './sim/daynight.js';
 
 // Lighten (f > 0) or darken (f < 0) a #rrggbb colour.
 export function shade(hex, f) {
@@ -16,8 +17,13 @@ export function render(ctx, world, cam, view) {
   const size = t.tile_size_px;
   const dpr = view.dpr;
 
+  // Ease the drawn light toward the sim's phase light so phase changes fade.
+  const target = phaseAt(world.tick, t).light;
+  view.light = view.light === undefined ? target : view.light + (target - view.light) * 0.05;
+  const dark = (1 - view.light) * t.night_tint_alpha;
+
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = t.background;
+  ctx.fillStyle = shade(t.background, -dark);
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
   // World space: one unit = one pixel at zoom 1.
@@ -30,6 +36,10 @@ export function render(ctx, world, cam, view) {
     ctx.fillStyle = shade(type.colour, 0.15 - wet * 0.3);
     ctx.fillRect(tile.x * size, tile.y * size, size - 1, size - 1);
   }
+
+  // Night tint over the grid.
+  ctx.fillStyle = `rgba(${t.night_tint_rgb}, ${dark})`;
+  ctx.fillRect(0, 0, world.width * size, world.height * size);
 
   if (view.selected) {
     ctx.strokeStyle = t.accent;

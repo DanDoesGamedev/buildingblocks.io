@@ -18,6 +18,8 @@
     { "id": "evening", "share": 0.15, "light": 0.3 },
     { "id": "night",   "share": 0.25, "light": 0.0 }
   ],
+  "night_tint_rgb": "8, 14, 40",
+  "night_tint_alpha": 0.6,
 
   "health_loss_per_tick": 0.5,
   "health_gain_per_tick": 0.25,
