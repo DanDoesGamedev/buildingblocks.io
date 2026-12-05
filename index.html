@@ -23,6 +23,8 @@
     #hud .keys { margin-left: auto; opacity: 0.55; font-size: 12px; }
     #banner { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); padding: 10px 18px; background: #0b1220ee;
               border: 1px solid #8bd17c; border-radius: 8px; font-size: 15px; pointer-events: none; }
+    #new-garden { position: fixed; top: 12px; left: 80px; padding: 6px 12px; border: 1px solid #8bd17c88; color: #8bd17c;
+                  border-radius: 6px; background: #070b18cc; font: 14px system-ui, sans-serif; cursor: pointer; }
     #tip .stage { opacity: 0.8; margin-left: 4px; }
     #tip { position: fixed; top: 0; left: 0; padding: 8px 10px; background: #0b1220ee; border: 1px solid #8bd17c55;
            border-radius: 6px; font-size: 13px; line-height: 1.45; pointer-events: none; white-space: nowrap; }
@@ -42,6 +44,7 @@
 <body>
   <!-- Every DDGD game keeps a Quit button back to the hub -->
   <a class="quit" href="/">Quit</a>
+  <button id="new-garden">New garden</button>
   <canvas id="game"></canvas>
   <div id="views"></div>
   <div id="hud"></div>

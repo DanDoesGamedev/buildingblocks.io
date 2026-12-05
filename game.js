@@ -3,6 +3,8 @@
 import { loadData } from './js/data.js';
 import { tileAt } from './js/sim/world.js';
 import { newGame } from './js/sim/opening.js';
+import { serialize, deserialize } from './js/sim/save.js';
+import { dayOf } from './js/sim/daynight.js';
 import { render } from './js/render.js';
 import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
@@ -21,7 +23,21 @@ const data = await loadData();
 const t = data.tunables;
 const size = t.tile_size_px;
 
-let world = newGame(data, Date.now() >>> 0);
+// ---- Save and load (#41): resume the last garden if there is one.
+const SAVE_KEY = 'buildingblocks.save';
+function loadSaved() {
+  try { return deserialize(data, JSON.parse(localStorage.getItem(SAVE_KEY))); } catch { return null; }
+}
+function save() {
+  try {
+    if (world.collapsed) localStorage.removeItem(SAVE_KEY);
+    else localStorage.setItem(SAVE_KEY, JSON.stringify(serialize(world)));
+  } catch { /* storage full or blocked: play on unsaved */ }
+}
+let world = loadSaved() ?? newGame(data, Date.now() >>> 0);
+let savedDay = dayOf(world.tick, t);
+addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pagehide', save);
 const clock = createClock(t);
 const cam = createCamera();
 // view = per-frame UI state the renderer reads (never sim state).
@@ -130,7 +146,7 @@ function handleEvents() {
   for (const e of world.events) {
     if (e.type === 'goal') showBanner(`Day ${t.target_days} reached: your garden made it. Keep growing; it's a sandbox from here.`);
     if (e.type === 'death') puff(view.fx, e.x + 0.5, e.y + 0.5, blockRow(world, e.id).colour, t.death_particles);
-    if (e.type === 'collapse') showSummary();
+    if (e.type === 'collapse') { showSummary(); save(); }
     if (e.type === 'guard') showBanner('Everything died, so one fresh shrub has sprouted on the best soil. This only happens once.');
   }
   world.events.length = 0;
@@ -147,11 +163,14 @@ function showSummary() {
 }
 function restart() {
   world = newGame(data, Date.now() >>> 0);
+  savedDay = dayOf(world.tick, t);
+  save();
   setSpeed(clock, 1);
   Object.assign(view, { selected: null, dragging: null });
   summary.hidden = true;
 }
 summary.querySelector('button').onclick = restart;
+document.getElementById('new-garden').onclick = () => { if (confirm('Start a new garden? This one will be lost.')) restart(); };
 keys.KeyR = () => { if (world.collapsed) restart(); };
 
 // ---- Frame loop
@@ -163,6 +182,7 @@ function frame(now) {
   updateFx(view.fx, dt);
   panFromKeys(dt);
   advance(clock, dt, t.ticks_per_second, () => step(world));
+  if (dayOf(world.tick, t) !== savedDay) { savedDay = dayOf(world.tick, t); save(); } // autosave each day
   render(ctx, world, cam, view);
   view.hover = tileUnder(view.mouse.x, view.mouse.y); // the world moves under a still cursor too
   updateTooltip(tip, world, view);
@@ -178,6 +198,7 @@ window.bb = {
   tile: (x, y) => tileAt(world, x, y),
   block: (x, y) => blockAt(world, x, y),
   add: (id, x, y) => addBlock(world, id, x, y),
+  save,
   clock,
   cam,
   view,
