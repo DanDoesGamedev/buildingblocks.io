@@ -60,3 +60,22 @@ export function moveBlock(world, block, x, y) {
 
 // Stable iteration order (by uid) keeps the sim deterministic when systems add or remove blocks.
 export const allBlocks = world => [...world.blocks.values()].sort((a, b) => a.uid - b.uid);
+
+// Place block `id` on a random free, valid tile within `radius` of (x, y) (square ring, not the centre).
+// Returns the new block, or null if there was no room.
+export function dropNear(world, id, x, y, radius) {
+  const spots = [];
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      if ((dx || dy) && canPlace(world, id, x + dx, y + dy)) spots.push([x + dx, y + dy]);
+    }
+  }
+  if (!spots.length) return null;
+  const [px, py] = spots[Math.floor(world.rng() * spots.length)];
+  return addBlock(world, id, px, py);
+}
+
+// Every block gets one tick older per tick (lifecycle, seeds and tick hooks read age).
+export function ageSystem(world) {
+  for (const block of world.blocks.values()) block.age++;
+}

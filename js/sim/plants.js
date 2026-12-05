@@ -90,7 +90,7 @@ export function growthSystem(world) {
     if (block.progress >= tier.ticks - 1e-9 && block.tier < g.tiers.length - 1) {
       block.tier++;
       block.progress = 0;
-      world.events.push({ type: 'grow', tick: world.tick, id: block.id, x: block.x, y: block.y, tier: block.tier });
+      world.events.push({ type: 'grow', tick: world.tick, id: block.id, x: block.x, y: block.y, tier: block.tier, tierId: g.tiers[block.tier].id });
     }
   }
 }

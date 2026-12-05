@@ -7,8 +7,13 @@ import { regenSystem } from './tiles.js';
 import { guardSystem } from './opening.js';
 import { scoreSystem } from './score.js';
 import { collapseSystem } from './collapse.js';
+import { ageSystem } from './blocks.js';
+import { eventSystem } from './events.js';
 
-export const SYSTEMS = [lightSystem, resourceSystem, healthSystem, growthSystem, produceSystem, seedSystem, regenSystem, guardSystem, scoreSystem, collapseSystem];
+export const SYSTEMS = [
+  lightSystem, ageSystem, resourceSystem, healthSystem, growthSystem, produceSystem, seedSystem, regenSystem,
+  eventSystem, guardSystem, scoreSystem, collapseSystem,
+];
 
 // A collapsed world is finished: it no longer ticks.
 export function step(world) {
