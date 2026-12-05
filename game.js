@@ -128,10 +128,29 @@ function showBanner(text) {
 function handleEvents() {
   for (const e of world.events) {
     if (e.type === 'goal') showBanner(`Day ${t.target_days} reached: your garden made it. Keep growing; it's a sandbox from here.`);
+    if (e.type === 'collapse') showSummary();
     if (e.type === 'guard') showBanner('Everything died, so one fresh shrub has sprouted on the best soil. This only happens once.');
   }
   world.events.length = 0;
 }
+
+// ---- Collapse summary and restart (#29)
+const summary = document.getElementById('summary');
+function showSummary() {
+  const c = world.collapsed;
+  summary.querySelector('.stats').innerHTML =
+    `Days survived: <b>${c.days}</b><br>Peak plants: <b>${c.peak}</b><br>`
+    + (c.goalReached ? `Reached the ${t.target_days}-day target.` : `Target was ${t.target_days} days.`);
+  summary.hidden = false;
+}
+function restart() {
+  world = newGame(data, Date.now() >>> 0);
+  setSpeed(clock, 1);
+  Object.assign(view, { selected: null, dragging: null });
+  summary.hidden = true;
+}
+summary.querySelector('button').onclick = restart;
+keys.KeyR = () => { if (world.collapsed) restart(); };
 
 // ---- Frame loop
 let last = performance.now();

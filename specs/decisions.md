@@ -20,3 +20,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-05 | Tiles regenerate only up to their type's `start` value; decay is the only way above it. Regen rates are one map, `tile_regen_per_tick` | Makes decay worth something (feeding the soil) and keeps regen data-driven per attribute | `tile_*_regen_per_tick` keys |
 | 2026-12-05 | First build has a days-survived target (`target_days`, 10); reaching it shows a banner and the game continues as a sandbox | Dan, 2026-12-05 | "no forced win" (2026-12-04) |
 | 2026-12-05 | View hotkeys Z/X/C/V, numbers N | 0-3 are speed; Q/E/WASD are camera | |
+| 2026-12-05 | Collapse needs the guard spent; a seed only counts as hope if some free tile (its own or a drag target) meets its non-light sprout needs | The player can still save a game by dragging a seed; light returns each morning | |

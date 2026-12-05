@@ -29,6 +29,13 @@
     #views button { font: 13px system-ui, sans-serif; color: #e6ecff; background: #0b1220cc; border: 1px solid #8bd17c55;
                      border-radius: 6px; padding: 5px 10px; cursor: pointer; }
     #views button.on { background: #8bd17c; color: #0b1220; border-color: #8bd17c; }
+    #summary { position: fixed; inset: 0; display: grid; place-items: center; background: #050810b0; }
+    #summary[hidden] { display: none; }
+    #summary .card { background: #0b1220; border: 1px solid #8bd17c; border-radius: 10px; padding: 24px 32px; text-align: center;
+                     line-height: 1.7; min-width: 260px; }
+    #summary h2 { margin: 0 0 10px; color: #8bd17c; }
+    #summary button { margin-top: 14px; font: 15px system-ui, sans-serif; padding: 8px 18px; border-radius: 6px; border: 0;
+                      background: #8bd17c; color: #0b1220; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -39,6 +46,13 @@
   <div id="hud"></div>
   <div id="tip" hidden></div>
   <div id="banner" hidden></div>
+  <div id="summary" hidden>
+    <div class="card">
+      <h2>The garden collapsed</h2>
+      <div class="stats"></div>
+      <button>Restart (R)</button>
+    </div>
+  </div>
   <script type="module" src="game.js"></script>
 </body>
 </html>
