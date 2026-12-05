@@ -2,8 +2,9 @@
 // New rules get their own module and a place in SYSTEMS, not code in step().
 import { lightSystem } from './daynight.js';
 import { resourceSystem, healthSystem, growthSystem } from './plants.js';
+import { produceSystem, seedSystem } from './seeds.js';
 
-export const SYSTEMS = [lightSystem, resourceSystem, healthSystem, growthSystem];
+export const SYSTEMS = [lightSystem, resourceSystem, healthSystem, growthSystem, produceSystem, seedSystem];
 
 export function step(world) {
   world.tick++;
