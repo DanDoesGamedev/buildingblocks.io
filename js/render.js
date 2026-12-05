@@ -159,11 +159,13 @@ function drawGhost(ctx, world, cam, view, size) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   pv.needs.forEach((need, i) => {
-    const bx = (tx + 1) * size + b + 2;
-    const by = ty * size + b + i * (b * 2 + 2);
+    // Pill wide enough for "W✓", stacked to the right of the target tile.
+    const w = b * 3.4;
+    const bx = (tx + 1) * size + 3 + w / 2;
+    const by = ty * size + b + i * (b * 2 + 3);
     ctx.fillStyle = need.ok ? t.accent : t.warning_colour;
     ctx.beginPath();
-    ctx.arc(bx, by, b, 0, Math.PI * 2);
+    ctx.roundRect(bx - w / 2, by - b, w, b * 2, b);
     ctx.fill();
     ctx.fillStyle = '#0b1220';
     ctx.fillText(`${t.resource_badges[need.resource] ?? '?'}${need.ok ? '✓' : '✗'}`, bx, by + 0.5);
