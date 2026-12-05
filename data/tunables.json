@@ -21,6 +21,12 @@
   "night_tint_rgb": "8, 14, 40",
   "night_tint_alpha": 0.6,
 
+  "schedules": {
+    "diurnal": ["morning", "day"],
+    "nocturnal": ["evening", "night"],
+    "crepuscular": ["morning", "evening"]
+  },
+
   "starter_block": "shrub",
   "target_days": 10,
   "banner_seconds": 6,

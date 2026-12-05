@@ -13,6 +13,7 @@ export function serialize(world) {
   for (const k of WORLD_FIELDS) out[k] = world[k];
   out.grid = world.grid;
   out.blocks = [...world.blocks.values()];
+  out.creatures = world.creatures;
   return JSON.parse(JSON.stringify(out));
 }
 
@@ -27,6 +28,7 @@ export function deserialize(data, saved) {
   world.grid = saved.grid.map(t => ({ ...t, type: world.tileTypes[t.type] ? t.type : fallback }));
   world.blocks = new Map();
   for (const b of saved.blocks) if (blockRow(world, b.id)) world.blocks.set(`${b.x},${b.y}`, b);
+  world.creatures = (saved.creatures ?? []).filter(c => world.data.creatures.some(r => r.id === c.id));
   world.events = [];
   return world;
 }

@@ -11,6 +11,7 @@ export function infoFields(world, speed) {
     speed: speed ? `${speed}×` : 'Paused',
     plants: countCategory(world, 'plant'),
     seeds: countCategory(world, 'seed'),
+    creatures: world.creatures.length,
   };
 }
 
@@ -19,6 +20,6 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 export function updateInfoBar(el, world, speed) {
   const f = infoFields(world, speed);
   el.innerHTML = `<span>${cap(f.phase)}</span><span>${f.day}</span><span>${f.speed}</span>`
-    + `<span>Plants ${f.plants}</span><span>Seeds ${f.seeds}</span>`
+    + `<span>Plants ${f.plants}</span><span>Seeds ${f.seeds}</span><span>Creatures ${f.creatures}</span>`
     + `<span class="keys">0-3 speed · WASD/right-drag pan · Q/E zoom · Z X C V B views · N numbers</span>`;
 }

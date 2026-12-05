@@ -1,6 +1,7 @@
 // Plant rules. Each export ending in System runs once per tick (see step.js).
 import { clamp, tileAt, tileType } from './world.js';
 import { blockRow, allBlocks, removeBlock } from './blocks.js';
+import { addDecay } from './decay.js';
 
 // Where a resource's gain comes from: "light" or "tile.<attribute>".
 function sourceOf(spec) {
@@ -108,10 +109,8 @@ export function growthSystem(world) {
 // (row.decay_nutrients, else tunables.decay_nutrients_on_death), capped at the tile type's max.
 export function kill(world, block, cause = 'starved') {
   removeBlock(world, block);
-  const tile = tileAt(world, block.x, block.y);
   const row = blockRow(world, block.id);
-  const decay = row.decay_nutrients ?? world.data.tunables.decay_nutrients_on_death;
-  tile.nutrients = Math.min(tileType(world, tile).max.nutrients, tile.nutrients + decay);
+  addDecay(world, tileAt(world, block.x, block.y), row.decay_nutrients ?? world.data.tunables.decay_nutrients_on_death);
   world.events.push({ type: 'death', tick: world.tick, id: block.id, x: block.x, y: block.y, cause });
 }
 

@@ -4,5 +4,5 @@ import { readFileSync } from 'node:fs';
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
 
 export function loadData() {
-  return { tunables: read('tunables'), tiles: read('tiles'), blocks: read('blocks'), events: read('events') };
+  return { tunables: read('tunables'), tiles: read('tiles'), blocks: read('blocks'), events: read('events'), creatures: read('creatures') };
 }

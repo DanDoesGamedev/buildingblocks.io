@@ -49,6 +49,7 @@ export function render(ctx, world, cam, view) {
   }
 
   for (const block of allBlocks(world)) drawBlock(ctx, world, block, size, view);
+  for (const c of world.creatures) drawCreature(ctx, world, c, size, view);
 
   // Night tint over the grid (standard view only: overlays must stay readable).
   if (!mode.tile) {
@@ -170,6 +171,24 @@ function drawGhost(ctx, world, cam, view, size) {
     ctx.fillStyle = t.accent;
     ctx.fillText(`+${Math.round((pv.bonus - 1) * 100)}%`, (tx + 0.5) * size, (ty + 1) * size + b);
   }
+}
+
+// #42 Creatures: a small capsule in the row colour, wiggling, offset per creature so a shared tile reads.
+function drawCreature(ctx, world, c, size, view) {
+  const row = world.data.creatures.find(r => r.id === c.id);
+  const ox = ((c.uid * 37) % 7) / 7 - 0.43;
+  const oy = ((c.uid * 53) % 5) / 5 - 0.4;
+  const cx = (c.x + 0.5 + ox * 0.5) * size;
+  const cy = (c.y + 0.5 + oy * 0.5) * size;
+  const len = (row.size ?? 0.3) * size;
+  const wig = Math.sin((view.time ?? 0) * 3 + c.uid) * 0.25;
+  ctx.strokeStyle = row.colour;
+  ctx.lineWidth = len * 0.28;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - len / 2, cy);
+  ctx.quadraticCurveTo(cx, cy + len * wig, cx + len / 2, cy);
+  ctx.stroke();
 }
 
 // Size (share of a tile) comes from the current growth tier, else the row.
