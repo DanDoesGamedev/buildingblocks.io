@@ -1,7 +1,8 @@
 // Draws the world. Reads state; never changes it.
 import { tileType } from './sim/world.js';
 import { phaseAt } from './sim/daynight.js';
-import { blockRow, allBlocks } from './sim/blocks.js';
+import { blockRow, allBlocks, canPlace } from './sim/blocks.js';
+import { screenToWorld } from './camera.js';
 
 // Lighten (f > 0) or darken (f < 0) a #rrggbb colour.
 export function shade(hex, f) {
@@ -44,11 +45,31 @@ export function render(ctx, world, cam, view) {
   ctx.fillStyle = `rgba(${t.night_tint_rgb}, ${dark})`;
   ctx.fillRect(0, 0, world.width * size, world.height * size);
 
+  if (view.dragging) drawGhost(ctx, world, cam, view, size);
+
   if (view.selected) {
     ctx.strokeStyle = t.accent;
     ctx.lineWidth = 2 / cam.zoom;
     ctx.strokeRect(view.selected.x * size + 1, view.selected.y * size + 1, size - 3, size - 3);
   }
+}
+
+// Dragged block: target outline plus a translucent ghost at the cursor, red when the drop is invalid.
+function drawGhost(ctx, world, cam, view, size) {
+  const t = world.data.tunables;
+  const block = view.dragging.block;
+  const p = screenToWorld(cam, view.mouse.x, view.mouse.y);
+  const tx = Math.floor(p.x / size);
+  const ty = Math.floor(p.y / size);
+  const ok = canPlace(world, block.id, tx, ty, block);
+  ctx.strokeStyle = ok ? t.accent : t.warning_colour;
+  ctx.lineWidth = 2 / cam.zoom;
+  ctx.strokeRect(tx * size + 1, ty * size + 1, size - 3, size - 3);
+  ctx.globalAlpha = 0.25;
+  drawBlock(ctx, world, block, size, view, { x: block.x + 0.5, y: block.y + 0.5 });
+  ctx.globalAlpha = 0.75;
+  drawBlock(ctx, world, block, size, view, { x: p.x / size, y: p.y / size }, ok ? null : t.warning_colour);
+  ctx.globalAlpha = 1;
 }
 
 // Size (share of a tile) comes from the current growth tier, else the row.

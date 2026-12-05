@@ -5,7 +5,7 @@ import { createWorld, tileAt } from './js/sim/world.js';
 import { render } from './js/render.js';
 import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
-import { addBlock, blockAt } from './js/sim/blocks.js';
+import { addBlock, blockAt, moveBlock } from './js/sim/blocks.js';
 import { createCamera, screenToTile, panBy, zoomAt, centreOn } from './js/camera.js';
 
 const canvas = document.getElementById('game');
@@ -21,7 +21,7 @@ addBlock(world, 'shrub', world.width >> 1, world.height >> 1);
 const clock = createClock(t);
 const cam = createCamera();
 // view = per-frame UI state the renderer reads (never sim state).
-const view = { dpr: devicePixelRatio, selected: null, hover: null, mouse: { x: 0, y: 0 } };
+const view = { dpr: devicePixelRatio, selected: null, hover: null, dragging: null, mouse: { x: 0, y: 0 } };
 
 function resize() {
   view.dpr = devicePixelRatio;
@@ -69,7 +69,14 @@ canvas.addEventListener('pointerdown', e => {
     rightDrag = { x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
   } else if (e.button === 0) {
-    view.selected = tileUnder(e.clientX, e.clientY);
+    const tile = tileUnder(e.clientX, e.clientY);
+    view.selected = tile;
+    // Press on a block picks it up; it follows the cursor as a ghost until release.
+    const block = tile && blockAt(world, tile.x, tile.y);
+    if (block) {
+      view.dragging = { block };
+      canvas.setPointerCapture(e.pointerId);
+    }
   }
 });
 canvas.addEventListener('pointermove', e => {
@@ -80,7 +87,15 @@ canvas.addEventListener('pointermove', e => {
     rightDrag = { x: e.clientX, y: e.clientY };
   }
 });
-canvas.addEventListener('pointerup', e => { if (e.button === 2) rightDrag = null; });
+canvas.addEventListener('pointerup', e => {
+  if (e.button === 2) rightDrag = null;
+  if (e.button === 0 && view.dragging) {
+    // Invalid or occupied target: moveBlock refuses and the block stays where it was picked up.
+    const tile = tileUnder(e.clientX, e.clientY);
+    if (tile && moveBlock(world, view.dragging.block, tile.x, tile.y)) view.selected = tile;
+    view.dragging = null;
+  }
+});
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   zoomAt(cam, -Math.sign(e.deltaY), e.clientX, e.clientY, t);
