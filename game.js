@@ -5,6 +5,7 @@ import { createWorld, tileAt } from './js/sim/world.js';
 import { render } from './js/render.js';
 import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
+import { addBlock, blockAt } from './js/sim/blocks.js';
 import { createCamera, screenToTile, panBy, zoomAt, centreOn } from './js/camera.js';
 
 const canvas = document.getElementById('game');
@@ -15,6 +16,8 @@ const t = data.tunables;
 const size = t.tile_size_px;
 
 let world = createWorld(data, Date.now() >>> 0);
+// Placeholder start until the opening state (#24): one shrub mid-grid.
+addBlock(world, 'shrub', world.width >> 1, world.height >> 1);
 const clock = createClock(t);
 const cam = createCamera();
 // view = per-frame UI state the renderer reads (never sim state).
@@ -100,6 +103,7 @@ requestAnimationFrame(frame);
 window.bb = {
   get world() { return world; },
   tile: (x, y) => tileAt(world, x, y),
+  block: (x, y) => blockAt(world, x, y),
   clock,
   cam,
   view,

@@ -30,7 +30,7 @@ export function createWorld(data, seed = 1) {
     }
   }
 
-  return { data, tileTypes, rng, seed, width, height, grid, tick: 0, events: [] };
+  return { data, tileTypes, rng, seed, width, height, grid, tick: 0, events: [], blocks: new Map(), nextUid: 1 };
 }
 
 export const inBounds = (world, x, y) => x >= 0 && y >= 0 && x < world.width && y < world.height;

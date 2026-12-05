@@ -1,6 +1,7 @@
 // Draws the world. Reads state; never changes it.
 import { tileType } from './sim/world.js';
 import { phaseAt } from './sim/daynight.js';
+import { blockRow, allBlocks } from './sim/blocks.js';
 
 // Lighten (f > 0) or darken (f < 0) a #rrggbb colour.
 export function shade(hex, f) {
@@ -37,6 +38,8 @@ export function render(ctx, world, cam, view) {
     ctx.fillRect(tile.x * size, tile.y * size, size - 1, size - 1);
   }
 
+  for (const block of allBlocks(world)) drawBlock(ctx, world, block, size, view);
+
   // Night tint over the grid.
   ctx.fillStyle = `rgba(${t.night_tint_rgb}, ${dark})`;
   ctx.fillRect(0, 0, world.width * size, world.height * size);
@@ -46,4 +49,23 @@ export function render(ctx, world, cam, view) {
     ctx.lineWidth = 2 / cam.zoom;
     ctx.strokeRect(view.selected.x * size + 1, view.selected.y * size + 1, size - 3, size - 3);
   }
+}
+
+// Size (share of a tile) comes from the current growth tier, else the row.
+export function blockSize(world, block) {
+  const row = blockRow(world, block.id);
+  return row.growth?.tiers[block.tier]?.size ?? row.size ?? 0.7;
+}
+
+export function drawBlock(ctx, world, block, size, view, at = null, colour = null) {
+  if (block === view.dragging?.block && !at) return; // drawn as a ghost instead
+  const row = blockRow(world, block.id);
+  const cx = (at?.x ?? block.x + 0.5) * size;
+  const cy = (at?.y ?? block.y + 0.5) * size;
+  const r = (blockSize(world, block) * size) / 2;
+  ctx.fillStyle = colour ?? row.colour;
+  ctx.beginPath();
+  if (row.shape === 'square') ctx.rect(cx - r, cy - r, r * 2, r * 2);
+  else ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
 }
