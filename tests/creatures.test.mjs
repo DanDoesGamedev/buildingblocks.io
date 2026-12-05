@@ -61,8 +61,7 @@ test('#42 death of age adds decay; cap can be per block', () => {
   assert.equal(capOf(w, w.data.creatures[0]), 1);
   w.data.creatures[0].spawn_mtth = 1e12;
   spawnCreature(w, 'test_beetle', 8, 8);
-  const before = tileAt(w, 8, 8).nutrients;
   for (let i = 0; i < 3; i++) creatureSystem(w);
   assert.equal(w.creatures.length, 0);
-  assert.ok(tileAt(w, 8, 8).nutrients > before || tileAt(w, 8, 8).nutrients === 100);
+  assert.equal(tileAt(w, 8, 8).decay, beetle.decay_nutrients, 'decay pool (#43)');
 });

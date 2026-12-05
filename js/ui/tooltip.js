@@ -49,6 +49,8 @@ export function tooltipLines(world, tile) {
     `Nutrients ${n(tile.nutrients)} / ${type.max.nutrients}`,
     `Light ${n(tile.light * 100)}%`,
     `Temperature ${n(tile.temperature)}° ${stageText(world, 'temperature', tile.temperature)}`,
+    ...(tile.decay > 0.5 ? [`Decaying ${n(tile.decay)}`] : []),
+    ...creaturesOn(world, tile),
   ];
 }
 
@@ -69,4 +71,10 @@ export function updateTooltip(el, world, view) {
 function stageText(world, attr, v) {
   const s = stageOf(world, attr, v);
   return s ? `<span class="stage">${s.icon} ${s.label}</span>` : '';
+}
+
+function creaturesOn(world, tile) {
+  const names = world.creatures.filter(c => c.x === tile.x && c.y === tile.y)
+    .map(c => world.data.creatures.find(r => r.id === c.id)?.name ?? c.id);
+  return names.length ? [names.join(', ')] : [];
 }

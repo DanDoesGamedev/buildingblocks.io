@@ -34,6 +34,7 @@
   "health_loss_per_tick": 0.5,
   "health_gain_per_tick": 0.25,
   "decay_nutrients_on_death": 40,
+  "decay_per_tick": 0.1,
   "stages": {
     "moisture": [
       { "id": "very_dry", "label": "Very dry", "max": 15, "icon": "▁" },

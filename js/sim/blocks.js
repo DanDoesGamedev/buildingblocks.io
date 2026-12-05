@@ -52,6 +52,13 @@ export function removeBlock(world, block) {
 export function moveBlock(world, block, x, y) {
   if (!canPlace(world, block.id, x, y, block)) return false;
   world.blocks.delete(key(block.x, block.y));
+  // #43 Creatures whose row rides_blocks (worms) travel with the block they are under.
+  for (const c of world.creatures ?? []) {
+    if (c.x === block.x && c.y === block.y && world.data.creatures.find(r => r.id === c.id)?.rides_blocks) {
+      c.x = x;
+      c.y = y;
+    }
+  }
   block.x = x;
   block.y = y;
   world.blocks.set(key(x, y), block);

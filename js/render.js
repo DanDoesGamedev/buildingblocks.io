@@ -58,6 +58,7 @@ export function render(ctx, world, cam, view) {
   } else {
     for (const block of allBlocks(world)) drawBar(ctx, world, block, mode, size);
   }
+  for (const c of world.creatures) drawGlow(ctx, world, c, size, view, dark);
   if (view.numbers) drawNumbers(ctx, world, mode, size);
 
   if (view.fx) drawFx(ctx, view.fx, size, t.death_particles);
@@ -189,6 +190,23 @@ function drawCreature(ctx, world, c, size, view) {
   ctx.moveTo(cx - len / 2, cy);
   ctx.quadraticCurveTo(cx, cy + len * wig, cx + len / 2, cy);
   ctx.stroke();
+}
+
+// #43 Glowing creatures (Star Worm) shine through the dark: brighter the darker it is.
+function drawGlow(ctx, world, c, size, view, dark) {
+  const row = world.data.creatures.find(r => r.id === c.id);
+  if (!row?.glow || dark <= 0.05) return;
+  const cx = (c.x + 0.5) * size;
+  const cy = (c.y + 0.5) * size;
+  const r = size * (0.7 + 0.08 * Math.sin((view.time ?? 0) * 2 + c.uid));
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, row.colour);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = Math.min(1, dark * 1.4);
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  ctx.globalAlpha = 1;
+  drawCreature(ctx, world, c, size, view);
 }
 
 // Size (share of a tile) comes from the current growth tier, else the row.

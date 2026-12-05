@@ -24,3 +24,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-05 | Shrubs now die of age: reproduce 1200 ticks, stagnant 480, then death (`growth.lifecycle`) | #33 | "Last growth tier is the mature form: no age death in Tier 1" |
 | 2026-12-05 | Shrub lifecycle: 2 cycles of 720 reproduce + 240 stagnant (~8 days mature) | #34; starting values for playtest 1 | 1200/480 single cycle (#33) |
 | 2026-12-05 | Bush: two orthogonally adjacent reproducing shrubs merge by an `events.json` mtth row (`merge` effect) into one bush on one tile; bush is `impassable`, `draggable: false`, `shades` | Single-tile keeps the grid model; merging frees a tile; rooted so it is a commitment |  |
+| 2026-12-05 | Decay is a per-tile pool turned into nutrients at `decay_per_tick` (0.1), times the strongest worm `decay_mult` on the tile | #43 needs decay to take time so worms can speed it up | Instant decay on death (#23) |
+| 2026-12-05 | Worms: nocturnal, live on wet/very wet tiles, seek decay, ride dragged blocks; Core Worm cap 1 per 24 tiles (8), Star Worm 1 per 192 (1), rare, glows | #43; starting values for playtest |  |

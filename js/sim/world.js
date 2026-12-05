@@ -21,7 +21,7 @@ export function createWorld(data, seed = 1) {
   const grid = [];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const tile = { x, y, type: type.id, light: phaseAt(0, t).light, temperature: phaseAt(0, t).temperature ?? 15 };
+      const tile = { x, y, type: type.id, decay: 0, light: phaseAt(0, t).light, temperature: phaseAt(0, t).temperature ?? 15 };
       for (const [k, base] of Object.entries(type.start)) {
         const n = fields[k][y * width + x];
         tile[k] = clamp(base + n * t.tile_start_jitter, 0, type.max[k]);

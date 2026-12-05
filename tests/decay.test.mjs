@@ -6,6 +6,7 @@ import { addBlock, blockAt } from '../js/sim/blocks.js';
 import { step } from '../js/sim/step.js';
 import { kill } from '../js/sim/plants.js';
 import { regenSystem } from '../js/sim/tiles.js';
+import { decaySystem } from '../js/sim/decay.js';
 
 test('#23 a depleted tile under a dead shrub becomes fertile again', () => {
   const world = createWorld(loadData(), 2);
@@ -17,7 +18,7 @@ test('#23 a depleted tile under a dead shrub becomes fertile again', () => {
   shrub.health = t.health_loss_per_tick;
   step(world);
   assert.equal(blockAt(world, 6, 6), null, 'death removes the block');
-  assert.ok(tile.nutrients >= t.decay_nutrients_on_death, `nutrients ${tile.nutrients}`);
+  assert.ok(tile.decay > t.decay_nutrients_on_death - 1, 'decay waiting to feed the tile (#43)');
   const seed = world.data.blocks.find(r => r.id === 'shrub_seed').sprout_needs;
   for (let i = 0; i < 2000; i++) step(world);
   assert.ok(tile.nutrients >= seed['tile.nutrients'] && tile.moisture >= seed['tile.moisture'], 'a seed could sprout here');
@@ -41,5 +42,7 @@ test('#23 decay is capped at the tile max', () => {
   const tile = tileAt(world, 3, 3);
   tile.nutrients = 90;
   kill(world, addBlock(world, 'shrub', 3, 3));
+  for (let i = 0; i < 1000; i++) decaySystem(world);
   assert.equal(tile.nutrients, world.tileTypes.soil.max.nutrients);
+  assert.equal(tile.decay, 0);
 });

@@ -1,1 +1,73 @@
-[]
+[
+  {
+    "id": "core_worm",
+    "name": "Core Worm",
+    "role": "decomposer",
+    "colour": "#d98c8c",
+    "size": 0.34,
+    "schedule": "nocturnal",
+    "spawn_needs": {
+      "moisture": {
+        "stage": [
+          "wet",
+          "very_wet"
+        ]
+      }
+    },
+    "stay_needs": {
+      "moisture": {
+        "stage": [
+          "wet",
+          "very_wet"
+        ]
+      }
+    },
+    "cap": {
+      "per_tiles": 24
+    },
+    "spawn_mtth": 60,
+    "despawn_ticks": 80,
+    "move_ticks": 12,
+    "seeks": "decay",
+    "lifespan_ticks": 2400,
+    "decay_nutrients": 3,
+    "decay_mult": 3,
+    "rides_blocks": true
+  },
+  {
+    "id": "star_worm",
+    "name": "Star Worm",
+    "role": "decomposer",
+    "colour": "#ffe9a8",
+    "size": 0.3,
+    "schedule": "nocturnal",
+    "spawn_needs": {
+      "moisture": {
+        "stage": [
+          "wet",
+          "very_wet"
+        ]
+      }
+    },
+    "stay_needs": {
+      "moisture": {
+        "stage": [
+          "wet",
+          "very_wet"
+        ]
+      }
+    },
+    "cap": {
+      "per_tiles": 192
+    },
+    "spawn_mtth": 2000,
+    "despawn_ticks": 80,
+    "move_ticks": 12,
+    "seeks": "decay",
+    "lifespan_ticks": 1200,
+    "decay_nutrients": 3,
+    "decay_mult": 5,
+    "rides_blocks": true,
+    "glow": true
+  }
+]

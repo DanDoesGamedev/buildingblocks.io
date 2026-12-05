@@ -10,10 +10,11 @@ import { collapseSystem } from './collapse.js';
 import { ageSystem } from './blocks.js';
 import { eventSystem } from './events.js';
 import { creatureSystem } from './creatures.js';
+import { decaySystem } from './decay.js';
 
 export const SYSTEMS = [
   lightSystem, ageSystem, resourceSystem, healthSystem, growthSystem, lifecycleSystem, produceSystem, seedSystem, regenSystem, transitionSystem,
-  creatureSystem, eventSystem, guardSystem, scoreSystem, collapseSystem,
+  creatureSystem, decaySystem, eventSystem, guardSystem, scoreSystem, collapseSystem,
 ];
 
 // A collapsed world is finished: it no longer ticks.
