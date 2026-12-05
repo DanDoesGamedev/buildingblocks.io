@@ -1,0 +1,33 @@
+// Draws the world. Reads state; never changes it.
+import { tileType } from './sim/world.js';
+
+// Lighten (f > 0) or darken (f < 0) a #rrggbb colour.
+export function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = s => {
+    const c = (n >> s) & 255;
+    return Math.round(f >= 0 ? c + (255 - c) * f : c * (1 + f));
+  };
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+
+export function render(ctx, world, cam, view) {
+  const t = world.data.tunables;
+  const size = t.tile_size_px;
+  const dpr = view.dpr;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = t.background;
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+  // World space: one unit = one pixel at zoom 1.
+  ctx.setTransform(cam.zoom * dpr, 0, 0, cam.zoom * dpr, -cam.x * cam.zoom * dpr, -cam.y * cam.zoom * dpr);
+
+  for (const tile of world.grid) {
+    const type = tileType(world, tile);
+    // Standard view: wetter soil is darker.
+    const wet = tile.moisture / type.max.moisture;
+    ctx.fillStyle = shade(type.colour, 0.15 - wet * 0.3);
+    ctx.fillRect(tile.x * size, tile.y * size, size - 1, size - 1);
+  }
+}

@@ -13,3 +13,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-04 | Extra creature roster (Bananaconda etc.) is one backlog issue | No mechanics specified yet; per-creature issues would be empty | |
 | 2026-12-04 | Rudimentary creature framework + Core/Star Worm move into Tier 2 | Dan (ChatGPT notes): creatures too risky for MVP, a rudimentary version can be early Tier 2; worms need least pathing | Creature framework in Tier 5 |
 | 2026-12-04 | MVP plant is the shrub, not a tree | Trees need trunk/branch/leaf networks (multi-block); ChatGPT plan's tree MVP rejected | ChatGPT Tier 1 |
+| 2026-12-05 | Tile start values vary in smooth patches (`tile_start_jitter`, seeded) | Uniform soil leaves no better tile to move a shrub to, so the hook cannot be tested | |
+| 2026-12-05 | Sim lives in `js/sim/` as pure modules with `node --test` tests; CI runs them via `npm test` | Headless, deterministic checks for each issue's Done-when | |

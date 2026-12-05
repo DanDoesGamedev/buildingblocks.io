@@ -5,6 +5,7 @@
   "tile_size_px": 48,
   "grid_width": 16,
   "grid_height": 12,
+  "tile_start_jitter": 25,
 
   "ticks_per_second": 4,
   "speed_steps": [0, 1, 2, 4],

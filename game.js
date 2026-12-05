@@ -1,23 +1,39 @@
-// Entry point. Convention: content lives in data/*.json, logic lives here (or in modules beside it).
+// Entry point: loads data, owns the frame loop, wires input and UI to the sim.
+// Convention: content lives in data/*.json; sim rules in js/sim (pure, tested); drawing in js/render.js.
+import { loadData } from './js/data.js';
+import { createWorld, tileAt } from './js/sim/world.js';
+import { render } from './js/render.js';
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+const data = await loadData();
+const t = data.tunables;
 
-const tunables = await fetch('data/tunables.json').then(r => r.json());
+let world = createWorld(data, Date.now() >>> 0);
+
+// Static camera centred on the grid (pan and zoom come with #15).
+const cam = { x: 0, y: 0, zoom: 1 };
+const view = { dpr: devicePixelRatio };
 
 function resize() {
-  canvas.width = innerWidth * devicePixelRatio;
-  canvas.height = innerHeight * devicePixelRatio;
+  view.dpr = devicePixelRatio;
+  canvas.width = innerWidth * view.dpr;
+  canvas.height = innerHeight * view.dpr;
+  const size = t.tile_size_px;
+  cam.x = (world.width * size) / 2 - innerWidth / 2 / cam.zoom;
+  cam.y = (world.height * size) / 2 - innerHeight / 2 / cam.zoom;
 }
 addEventListener('resize', resize);
 resize();
 
 function frame() {
-  ctx.fillStyle = tunables.background;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = tunables.accent;
-  ctx.font = `${32 * devicePixelRatio}px system-ui`;
-  ctx.textAlign = 'center';
-  ctx.fillText('New DDGD game', canvas.width / 2, canvas.height / 2);
+  render(ctx, world, cam, view);
   requestAnimationFrame(frame);
 }
-frame();
+requestAnimationFrame(frame);
+
+// Debug handle for the console: bb.tile(3, 4)
+window.bb = {
+  get world() { return world; },
+  tile: (x, y) => tileAt(world, x, y),
+};
