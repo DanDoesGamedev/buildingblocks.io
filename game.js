@@ -7,11 +7,13 @@ import { render } from './js/render.js';
 import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
 import { blockAt, moveBlock } from './js/sim/blocks.js';
+import { updateTooltip } from './js/ui/tooltip.js';
 import { createCamera, screenToTile, panBy, zoomAt, centreOn } from './js/camera.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const hud = document.getElementById('hud');
+const tip = document.getElementById('tip');
 const data = await loadData();
 const t = data.tunables;
 const size = t.tile_size_px;
@@ -86,6 +88,8 @@ canvas.addEventListener('pointermove', e => {
     rightDrag = { x: e.clientX, y: e.clientY };
   }
 });
+canvas.addEventListener('pointerleave', () => { view.mouseOut = true; });
+canvas.addEventListener('pointerenter', () => { view.mouseOut = false; });
 canvas.addEventListener('pointerup', e => {
   if (e.button === 2) rightDrag = null;
   if (e.button === 0 && view.dragging) {
@@ -108,6 +112,8 @@ function frame(now) {
   panFromKeys(dt);
   advance(clock, dt, t.ticks_per_second, () => step(world));
   render(ctx, world, cam, view);
+  view.hover = tileUnder(view.mouse.x, view.mouse.y); // the world moves under a still cursor too
+  updateTooltip(tip, world, view);
   hud.textContent = `tick ${world.tick} · ${speedOf(clock) ? speedOf(clock) + '×' : 'paused'}`;
   requestAnimationFrame(frame);
 }

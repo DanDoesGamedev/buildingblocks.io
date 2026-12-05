@@ -1,0 +1,62 @@
+// #26 Hover tooltip: block stats if a block is under the cursor, else tile stats.
+import { blockAt, blockRow } from '../sim/blocks.js';
+import { tileType } from '../sim/world.js';
+import { growthRate } from '../sim/plants.js';
+
+const OFFSET = 14;
+const MARGIN = 8;
+
+// Below-right of the cursor; flips left/up when it would leave the screen; never off the edges.
+export function placeTooltip(mx, my, w, h, vw, vh) {
+  let x = mx + OFFSET;
+  let y = my + OFFSET;
+  if (x + w > vw - MARGIN) x = mx - OFFSET - w;
+  if (y + h > vh - MARGIN) y = my - OFFSET - h;
+  x = Math.max(MARGIN, Math.min(x, vw - MARGIN - w));
+  y = Math.max(MARGIN, Math.min(y, vh - MARGIN - h));
+  return { x, y };
+}
+
+const n = v => Math.round(v);
+
+export function tooltipLines(world, tile) {
+  const block = blockAt(world, tile.x, tile.y);
+  if (block) {
+    const row = blockRow(world, block.id);
+    const lines = [`<b>${row.name}</b>`];
+    if (block.health !== undefined) lines.push(`Health ${n(block.health)} / ${row.max_health}`);
+    for (const [k, spec] of Object.entries(row.resources ?? {})) lines.push(`${cap(k)} ${n(block.res[k])} / ${spec.max}`);
+    if (row.growth) {
+      const tier = row.growth.tiers[block.tier];
+      const last = block.tier === row.growth.tiers.length - 1;
+      lines.push(`Tier ${tier.id} · ${last ? 'mature' : `growth ${n((block.progress / tier.ticks) * 100)}%`}`);
+      if (!last) lines.push(`Growth rate ${n(growthRate(world, block) * 100)}%`);
+    }
+    if (row.sprouts_into) {
+      lines.push(`Sprouting ${n((block.sprout / row.sprout_ticks) * 100)}%`);
+      lines.push(`Expires in ${Math.max(0, row.expires_ticks - block.age)} ticks`);
+    }
+    return lines;
+  }
+  const type = tileType(world, tile);
+  return [
+    `<b>${type.name}</b> (${tile.x}, ${tile.y})`,
+    `Moisture ${n(tile.moisture)} / ${type.max.moisture}`,
+    `Nutrients ${n(tile.nutrients)} / ${type.max.nutrients}`,
+    `Light ${n(tile.light * 100)}%`,
+  ];
+}
+
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+export function updateTooltip(el, world, view) {
+  const tile = view.hover;
+  if (!tile || view.dragging || view.mouseOut) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.innerHTML = tooltipLines(world, tile).join('<br>');
+  const p = placeTooltip(view.mouse.x, view.mouse.y, el.offsetWidth, el.offsetHeight, innerWidth, innerHeight);
+  el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+}
