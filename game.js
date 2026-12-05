@@ -6,10 +6,11 @@ import { newGame } from './js/sim/opening.js';
 import { render } from './js/render.js';
 import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
-import { blockAt, moveBlock } from './js/sim/blocks.js';
+import { blockAt, moveBlock, addBlock, blockRow } from './js/sim/blocks.js';
 import { updateTooltip } from './js/ui/tooltip.js';
 import { buildViewButtons } from './js/ui/views.js';
 import { updateInfoBar } from './js/ui/infobar.js';
+import { createFx, puff, updateFx } from './js/fx.js';
 import { createCamera, screenToTile, panBy, zoomAt, centreOn } from './js/camera.js';
 
 const canvas = document.getElementById('game');
@@ -24,7 +25,7 @@ let world = newGame(data, Date.now() >>> 0);
 const clock = createClock(t);
 const cam = createCamera();
 // view = per-frame UI state the renderer reads (never sim state).
-const view = { dpr: devicePixelRatio, selected: null, hover: null, dragging: null, mode: 'standard', numbers: false, mouse: { x: 0, y: 0 } };
+const view = { dpr: devicePixelRatio, selected: null, hover: null, dragging: null, mode: 'standard', numbers: false, fx: createFx(), time: 0, mouse: { x: 0, y: 0 } };
 
 function resize() {
   view.dpr = devicePixelRatio;
@@ -128,6 +129,7 @@ function showBanner(text) {
 function handleEvents() {
   for (const e of world.events) {
     if (e.type === 'goal') showBanner(`Day ${t.target_days} reached: your garden made it. Keep growing; it's a sandbox from here.`);
+    if (e.type === 'death') puff(view.fx, e.x + 0.5, e.y + 0.5, blockRow(world, e.id).colour, t.death_particles);
     if (e.type === 'collapse') showSummary();
     if (e.type === 'guard') showBanner('Everything died, so one fresh shrub has sprouted on the best soil. This only happens once.');
   }
@@ -157,6 +159,8 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.25);
   last = now;
+  view.time = now / 1000;
+  updateFx(view.fx, dt);
   panFromKeys(dt);
   advance(clock, dt, t.ticks_per_second, () => step(world));
   render(ctx, world, cam, view);
@@ -173,6 +177,7 @@ window.bb = {
   get world() { return world; },
   tile: (x, y) => tileAt(world, x, y),
   block: (x, y) => blockAt(world, x, y),
+  add: (id, x, y) => addBlock(world, id, x, y),
   clock,
   cam,
   view,

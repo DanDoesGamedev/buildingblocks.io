@@ -5,6 +5,7 @@ import { blockRow, allBlocks, canPlace } from './sim/blocks.js';
 import { screenToWorld } from './camera.js';
 import { criticalNeeds } from './sim/plants.js';
 import { mix, share } from './ui/views.js';
+import { drawFx } from './fx.js';
 
 // Lighten (f > 0) or darken (f < 0) a #rrggbb colour.
 export function shade(hex, f) {
@@ -56,6 +57,8 @@ export function render(ctx, world, cam, view) {
     for (const block of allBlocks(world)) drawBar(ctx, world, block, mode, size);
   }
   if (view.numbers) drawNumbers(ctx, world, mode, size);
+
+  if (view.fx) drawFx(ctx, view.fx, size, t.death_particles);
 
   // Warnings sit above the night tint so they stay readable in the dark.
   for (const block of allBlocks(world)) drawWarnings(ctx, world, block, size, cam);
@@ -159,9 +162,15 @@ export function drawBlock(ctx, world, block, size, view, at = null, colour = nul
   const cx = (at?.x ?? block.x + 0.5) * size;
   const cy = (at?.y ?? block.y + 0.5) * size;
   const r = (blockSize(world, block) * size) / 2;
+  // Idle squish: each block breathes at idle_squish_hz, offset by uid so they don't pulse in step.
+  // Taller when thinner, so the area stays about the same.
+  const t = world.data.tunables;
+  const s = t.idle_squish_amount * Math.sin(2 * Math.PI * t.idle_squish_hz * (view.time ?? 0) + block.uid * 1.7);
+  const rx = r * (1 - s);
+  const ry = r * (1 + s);
   ctx.fillStyle = colour ?? row.colour;
   ctx.beginPath();
-  if (row.shape === 'square') ctx.rect(cx - r, cy - r, r * 2, r * 2);
-  else ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  if (row.shape === 'square') ctx.rect(cx - rx, cy + r - ry * 2, rx * 2, ry * 2);
+  else ctx.ellipse(cx, cy + r - ry, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
 }
