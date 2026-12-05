@@ -4,7 +4,7 @@ import { loadData } from './helpers.mjs';
 import { createWorld, tileAt } from '../js/sim/world.js';
 import { addBlock, blockAt } from '../js/sim/blocks.js';
 import { step } from '../js/sim/step.js';
-import { resourceSystem, healthSystem, needLevel } from '../js/sim/plants.js';
+import { resourceSystem, healthSystem, needLevel, criticalNeeds } from '../js/sim/plants.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
@@ -95,4 +95,12 @@ test('#21 no growth below base; health holds between min and base, falls below m
   assert.equal(shrub.progress, before, 'no growth below base');
   setNeed(g.min - 1); healthSystem(world);
   assert.ok(shrub.health < 50, 'falls below min');
+});
+
+test('#25 critical needs name each resource below min, and only those', () => {
+  const { world, shrub, row } = setup();
+  assert.deepEqual(criticalNeeds(world, shrub), []);
+  shrub.res.water = 0;
+  shrub.res.food = (row.resources.food.max * (row.growth.min - 1)) / 100;
+  assert.deepEqual(criticalNeeds(world, shrub).sort(), ['food', 'water']);
 });

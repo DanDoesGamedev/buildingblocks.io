@@ -40,6 +40,16 @@ export function needLevel(world, block) {
   return lowest;
 }
 
+// #25 Critical needs: resources below the row's growth.min (where health starts to fall), or empty.
+export function criticalNeeds(world, block) {
+  if (!block.res) return [];
+  const row = blockRow(world, block.id);
+  const min = row.growth?.min ?? 0;
+  return Object.entries(row.resources)
+    .filter(([k, spec]) => block.res[k] <= 0 || (block.res[k] / spec.max) * 100 < min)
+    .map(([k]) => k);
+}
+
 // #20 + #21 Health, using the row's growth thresholds when it has them:
 //   need below min      -> health falls
 //   need min..base      -> health holds

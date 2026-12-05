@@ -3,6 +3,7 @@ import { tileType } from './sim/world.js';
 import { phaseAt } from './sim/daynight.js';
 import { blockRow, allBlocks, canPlace } from './sim/blocks.js';
 import { screenToWorld } from './camera.js';
+import { criticalNeeds } from './sim/plants.js';
 
 // Lighten (f > 0) or darken (f < 0) a #rrggbb colour.
 export function shade(hex, f) {
@@ -45,6 +46,9 @@ export function render(ctx, world, cam, view) {
   ctx.fillStyle = `rgba(${t.night_tint_rgb}, ${dark})`;
   ctx.fillRect(0, 0, world.width * size, world.height * size);
 
+  // Warnings sit above the night tint so they stay readable in the dark.
+  for (const block of allBlocks(world)) drawWarnings(ctx, world, block, size, cam);
+
   if (view.dragging) drawGhost(ctx, world, cam, view, size);
 
   if (view.selected) {
@@ -52,6 +56,35 @@ export function render(ctx, world, cam, view) {
     ctx.lineWidth = 2 / cam.zoom;
     ctx.strokeRect(view.selected.x * size + 1, view.selected.y * size + 1, size - 3, size - 3);
   }
+}
+
+// #25 Always-on warning: outline in warning_colour plus one lettered badge per critical resource.
+function drawWarnings(ctx, world, block, size, cam) {
+  const failing = criticalNeeds(world, block);
+  if (!failing.length) return;
+  const t = world.data.tunables;
+  const cx = (block.x + 0.5) * size;
+  const cy = (block.y + 0.5) * size;
+  const r = (blockSize(world, block) * size) / 2;
+  ctx.strokeStyle = t.warning_colour;
+  ctx.lineWidth = 2.5 / Math.max(cam.zoom, 0.75);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+  ctx.stroke();
+  const b = size * 0.16;
+  failing.forEach((k, i) => {
+    const bx = block.x * size + b + 1 + i * (b * 2 + 2);
+    const by = block.y * size + b + 1;
+    ctx.fillStyle = t.warning_colour;
+    ctx.beginPath();
+    ctx.arc(bx, by, b, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${b * 1.3}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t.resource_badges[k] ?? '!', bx, by + 0.5);
+  });
 }
 
 // Dragged block: target outline plus a translucent ghost at the cursor, red when the drop is invalid.

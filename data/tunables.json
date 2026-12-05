@@ -35,5 +35,6 @@
 
   "idle_squish_amount": 0.04,
   "idle_squish_hz": 0.8,
-  "warning_colour": "#ff5d5d"
+  "warning_colour": "#ff5d5d",
+  "resource_badges": { "energy": "E", "water": "W", "food": "F" }
 }
