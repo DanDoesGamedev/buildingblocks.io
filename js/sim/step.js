@@ -3,8 +3,9 @@
 import { lightSystem } from './daynight.js';
 import { resourceSystem, healthSystem, growthSystem } from './plants.js';
 import { produceSystem, seedSystem } from './seeds.js';
+import { regenSystem } from './tiles.js';
 
-export const SYSTEMS = [lightSystem, resourceSystem, healthSystem, growthSystem, produceSystem, seedSystem];
+export const SYSTEMS = [lightSystem, resourceSystem, healthSystem, growthSystem, produceSystem, seedSystem, regenSystem];
 
 export function step(world) {
   world.tick++;

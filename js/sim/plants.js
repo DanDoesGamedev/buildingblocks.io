@@ -85,7 +85,13 @@ export function growthSystem(world) {
   }
 }
 
+// #23 Death: the block is removed and its decay feeds the tile it stood on
+// (row.decay_nutrients, else tunables.decay_nutrients_on_death), capped at the tile type's max.
 export function kill(world, block) {
   removeBlock(world, block);
+  const tile = tileAt(world, block.x, block.y);
+  const row = blockRow(world, block.id);
+  const decay = row.decay_nutrients ?? world.data.tunables.decay_nutrients_on_death;
+  tile.nutrients = Math.min(tileType(world, tile).max.nutrients, tile.nutrients + decay);
   world.events.push({ type: 'death', tick: world.tick, id: block.id, x: block.x, y: block.y });
 }
