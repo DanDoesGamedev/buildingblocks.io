@@ -2,7 +2,27 @@
   "title": "Building Blocks",
   "tag": "Cozy ecosystem sim · browser",
   "detail": "Drag living blocks around a garden grid. Their growth and decay reshape the soil beneath; keep the ecosystem alive.",
-  "status": "wip",
+  "status": "live",
   "version": "0.2",
-  "order": 100
+  "order": 100,
+  "shots": {
+    "steps": [
+      {
+        "wait": 1500
+      },
+      {
+        "press": "Digit3"
+      },
+      {
+        "wait": 3000
+      }
+    ],
+    "count": 2,
+    "every": 2500,
+    "between": [
+      {
+        "press": "KeyX"
+      }
+    ]
+  }
 }
