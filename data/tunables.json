@@ -9,6 +9,7 @@
 
   "ticks_per_second": 4,
   "speed_steps": [0, 1, 2, 4],
+  "max_ticks_per_frame": 20,
 
   "ticks_per_day": 240,
   "day_phases": [

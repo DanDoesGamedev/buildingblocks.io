@@ -17,12 +17,15 @@
     canvas { display: block; width: 100%; height: 100%; }
     .quit { position: fixed; top: 12px; left: 12px; padding: 6px 12px; border: 1px solid #22d3ee;
             color: #22d3ee; text-decoration: none; border-radius: 6px; background: #070b18cc; }
+    #hud { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 14px; background: #070b18cc;
+           font-size: 14px; display: flex; gap: 18px; align-items: center; pointer-events: none; }
   </style>
 </head>
 <body>
   <!-- Every DDGD game keeps a Quit button back to the hub -->
   <a class="quit" href="/">Quit</a>
   <canvas id="game"></canvas>
+  <div id="hud"></div>
   <script type="module" src="game.js"></script>
 </body>
 </html>

@@ -3,6 +3,8 @@
 import { loadData } from './js/data.js';
 import { createWorld, tileAt } from './js/sim/world.js';
 import { render } from './js/render.js';
+import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
+import { step } from './js/sim/step.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -26,8 +28,25 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-function frame() {
+const clock = createClock(t);
+const hud = document.getElementById('hud');
+
+// Hotkeys: each key maps to a handler. Speed: 0 pause, 1 = 1x, 2 = 2x, 3 = 4x.
+const keys = {};
+for (let i = 0; i < t.speed_steps.length; i++) keys[`Digit${i}`] = () => setSpeed(clock, i);
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input, textarea')) return;
+  const handler = keys[e.code];
+  if (handler) { handler(e); e.preventDefault(); }
+});
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.25);
+  last = now;
+  advance(clock, dt, t.ticks_per_second, () => step(world));
   render(ctx, world, cam, view);
+  hud.textContent = `tick ${world.tick} · ${speedOf(clock) ? speedOf(clock) + '×' : 'paused'}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -36,4 +55,5 @@ requestAnimationFrame(frame);
 window.bb = {
   get world() { return world; },
   tile: (x, y) => tileAt(world, x, y),
+  clock,
 };
