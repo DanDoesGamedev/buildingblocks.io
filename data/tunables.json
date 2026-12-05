@@ -36,5 +36,12 @@
   "idle_squish_amount": 0.04,
   "idle_squish_hz": 0.8,
   "warning_colour": "#ff5d5d",
+  "views": [
+    { "id": "standard", "label": "Standard", "key": "KeyZ" },
+    { "id": "water", "label": "Water", "key": "KeyX", "tile": "moisture", "resource": "water", "low": "#2b2118", "high": "#3d8bff" },
+    { "id": "food", "label": "Food", "key": "KeyC", "tile": "nutrients", "resource": "food", "low": "#2b2118", "high": "#e0a83c" },
+    { "id": "light", "label": "Light", "key": "KeyV", "tile": "light", "resource": "energy", "low": "#14141f", "high": "#ffe36b" }
+  ],
+  "numbers_key": "KeyN",
   "resource_badges": { "energy": "E", "water": "W", "food": "F" }
 }

@@ -4,6 +4,7 @@ import { phaseAt } from './sim/daynight.js';
 import { blockRow, allBlocks, canPlace } from './sim/blocks.js';
 import { screenToWorld } from './camera.js';
 import { criticalNeeds } from './sim/plants.js';
+import { mix, share } from './ui/views.js';
 
 // Lighten (f > 0) or darken (f < 0) a #rrggbb colour.
 export function shade(hex, f) {
@@ -32,19 +33,29 @@ export function render(ctx, world, cam, view) {
   // World space: one unit = one pixel at zoom 1.
   ctx.setTransform(cam.zoom * dpr, 0, 0, cam.zoom * dpr, -cam.x * cam.zoom * dpr, -cam.y * cam.zoom * dpr);
 
+  const mode = t.views.find(v => v.id === view.mode) ?? t.views[0];
   for (const tile of world.grid) {
     const type = tileType(world, tile);
-    // Standard view: wetter soil is darker.
-    const wet = tile.moisture / type.max.moisture;
-    ctx.fillStyle = shade(type.colour, 0.15 - wet * 0.3);
+    if (mode.tile) {
+      ctx.fillStyle = mix(mode.low, mode.high, share(tile, mode.tile, type));
+    } else {
+      // Standard view: wetter soil is darker.
+      const wet = tile.moisture / type.max.moisture;
+      ctx.fillStyle = shade(type.colour, 0.15 - wet * 0.3);
+    }
     ctx.fillRect(tile.x * size, tile.y * size, size - 1, size - 1);
   }
 
   for (const block of allBlocks(world)) drawBlock(ctx, world, block, size, view);
 
-  // Night tint over the grid.
-  ctx.fillStyle = `rgba(${t.night_tint_rgb}, ${dark})`;
-  ctx.fillRect(0, 0, world.width * size, world.height * size);
+  // Night tint over the grid (standard view only: overlays must stay readable).
+  if (!mode.tile) {
+    ctx.fillStyle = `rgba(${t.night_tint_rgb}, ${dark})`;
+    ctx.fillRect(0, 0, world.width * size, world.height * size);
+  } else {
+    for (const block of allBlocks(world)) drawBar(ctx, world, block, mode, size);
+  }
+  if (view.numbers) drawNumbers(ctx, world, mode, size);
 
   // Warnings sit above the night tint so they stay readable in the dark.
   for (const block of allBlocks(world)) drawWarnings(ctx, world, block, size, cam);
@@ -55,6 +66,37 @@ export function render(ctx, world, cam, view) {
     ctx.strokeStyle = t.accent;
     ctx.lineWidth = 2 / cam.zoom;
     ctx.strokeRect(view.selected.x * size + 1, view.selected.y * size + 1, size - 3, size - 3);
+  }
+}
+
+// #27 Bar under a plant for the view's resource.
+function drawBar(ctx, world, block, mode, size) {
+  const spec = blockRow(world, block.id).resources?.[mode.resource];
+  if (!spec) return;
+  const w = size * 0.7;
+  const x = block.x * size + (size - w) / 2;
+  const y = block.y * size + size * 0.82;
+  ctx.fillStyle = '#000a';
+  ctx.fillRect(x, y, w, size * 0.1);
+  ctx.fillStyle = mode.high;
+  ctx.fillRect(x, y, w * (block.res[mode.resource] / spec.max), size * 0.1);
+}
+
+// #27 Numbers per tile: the view's attribute, or moisture/nutrients in Standard.
+function drawNumbers(ctx, world, mode, size) {
+  ctx.font = `${size * 0.22}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const tile of world.grid) {
+    const text = mode.tile === 'light' ? `${Math.round(tile.light * 100)}%`
+      : mode.tile ? `${Math.round(tile[mode.tile])}`
+      : `${Math.round(tile.moisture)}/${Math.round(tile.nutrients)}`;
+    const cx = (tile.x + 0.5) * size;
+    const cy = tile.y * size + size * 0.2;
+    ctx.fillStyle = '#000b';
+    ctx.fillText(text, cx + 1, cy + 1);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, cx, cy);
   }
 }
 

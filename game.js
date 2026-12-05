@@ -8,6 +8,7 @@ import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
 import { blockAt, moveBlock } from './js/sim/blocks.js';
 import { updateTooltip } from './js/ui/tooltip.js';
+import { buildViewButtons } from './js/ui/views.js';
 import { createCamera, screenToTile, panBy, zoomAt, centreOn } from './js/camera.js';
 
 const canvas = document.getElementById('game');
@@ -22,7 +23,7 @@ let world = newGame(data, Date.now() >>> 0);
 const clock = createClock(t);
 const cam = createCamera();
 // view = per-frame UI state the renderer reads (never sim state).
-const view = { dpr: devicePixelRatio, selected: null, hover: null, dragging: null, mouse: { x: 0, y: 0 } };
+const view = { dpr: devicePixelRatio, selected: null, hover: null, dragging: null, mode: 'standard', numbers: false, mouse: { x: 0, y: 0 } };
 
 function resize() {
   view.dpr = devicePixelRatio;
@@ -40,6 +41,16 @@ for (let i = 0; i < t.speed_steps.length; i++) keys[`Digit${i}`] = () => setSpee
 const zoomCentre = steps => zoomAt(cam, steps, innerWidth / 2, innerHeight / 2, t);
 keys.KeyQ = keys.PageDown = () => zoomCentre(-1);
 keys.KeyE = keys.PageUp = () => zoomCentre(1);
+
+// Overlay views (#27): one hotkey and one button per tunables.views row, plus a numbers toggle.
+const markViews = buildViewButtons(
+  document.getElementById('views'), t,
+  id => { view.mode = id; markViews(view.mode, view.numbers); },
+  () => { view.numbers = !view.numbers; markViews(view.mode, view.numbers); },
+);
+for (const v of t.views) keys[v.key] = () => { view.mode = v.id; markViews(view.mode, view.numbers); };
+keys[t.numbers_key] = () => { view.numbers = !view.numbers; markViews(view.mode, view.numbers); };
+markViews(view.mode, view.numbers);
 
 addEventListener('keydown', e => {
   if (e.target.closest?.('input, textarea')) return;
