@@ -3,7 +3,7 @@
 import { lightSystem } from './daynight.js';
 import { resourceSystem, healthSystem, growthSystem, lifecycleSystem } from './plants.js';
 import { produceSystem, seedSystem } from './seeds.js';
-import { regenSystem } from './tiles.js';
+import { regenSystem, transitionSystem } from './tiles.js';
 import { guardSystem } from './opening.js';
 import { scoreSystem } from './score.js';
 import { collapseSystem } from './collapse.js';
@@ -11,7 +11,7 @@ import { ageSystem } from './blocks.js';
 import { eventSystem } from './events.js';
 
 export const SYSTEMS = [
-  lightSystem, ageSystem, resourceSystem, healthSystem, growthSystem, lifecycleSystem, produceSystem, seedSystem, regenSystem,
+  lightSystem, ageSystem, resourceSystem, healthSystem, growthSystem, lifecycleSystem, produceSystem, seedSystem, regenSystem, transitionSystem,
   eventSystem, guardSystem, scoreSystem, collapseSystem,
 ];
 

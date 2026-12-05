@@ -28,6 +28,7 @@
   "health_loss_per_tick": 0.5,
   "health_gain_per_tick": 0.25,
   "decay_nutrients_on_death": 40,
+  "tile_flip_cooldown": 480,
   "tile_regen_per_tick": { "moisture": 0.02, "nutrients": 0.02 },
 
   "camera_pan_speed": 600,
