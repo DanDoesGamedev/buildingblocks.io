@@ -4,6 +4,7 @@ import { phaseAt } from './sim/daynight.js';
 import { blockRow, allBlocks, canPlace } from './sim/blocks.js';
 import { screenToWorld } from './camera.js';
 import { criticalNeeds } from './sim/plants.js';
+import { previewNeeds } from './sim/preview.js';
 import { mix, share } from './ui/views.js';
 import { drawFx } from './fx.js';
 
@@ -148,6 +149,27 @@ function drawGhost(ctx, world, cam, view, size) {
   ctx.globalAlpha = 0.75;
   drawBlock(ctx, world, block, size, view, { x: p.x / size, y: p.y / size }, ok ? null : t.warning_colour);
   ctx.globalAlpha = 1;
+  // #40 Preview: a tick or cross per need (lettered like the warnings), plus any growth bonus.
+  const pv = ok && previewNeeds(world, block, tx, ty);
+  if (!pv) return;
+  const b = size * 0.15;
+  ctx.font = `bold ${b * 1.2}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  pv.needs.forEach((need, i) => {
+    const bx = (tx + 1) * size + b + 2;
+    const by = ty * size + b + i * (b * 2 + 2);
+    ctx.fillStyle = need.ok ? t.accent : t.warning_colour;
+    ctx.beginPath();
+    ctx.arc(bx, by, b, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0b1220';
+    ctx.fillText(`${t.resource_badges[need.resource] ?? '?'}${need.ok ? '✓' : '✗'}`, bx, by + 0.5);
+  });
+  if (pv.bonus > 1) {
+    ctx.fillStyle = t.accent;
+    ctx.fillText(`+${Math.round((pv.bonus - 1) * 100)}%`, (tx + 0.5) * size, (ty + 1) * size + b);
+  }
 }
 
 // Size (share of a tile) comes from the current growth tier, else the row.
