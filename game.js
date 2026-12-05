@@ -9,6 +9,7 @@ import { step } from './js/sim/step.js';
 import { blockAt, moveBlock } from './js/sim/blocks.js';
 import { updateTooltip } from './js/ui/tooltip.js';
 import { buildViewButtons } from './js/ui/views.js';
+import { updateInfoBar } from './js/ui/infobar.js';
 import { createCamera, screenToTile, panBy, zoomAt, centreOn } from './js/camera.js';
 
 const canvas = document.getElementById('game');
@@ -115,6 +116,23 @@ canvas.addEventListener('wheel', e => {
   zoomAt(cam, -Math.sign(e.deltaY), e.clientX, e.clientY, t);
 }, { passive: false });
 
+// ---- Sim events the UI reacts to; cleared each frame so the list never grows.
+const banner = document.getElementById('banner');
+let bannerTimer = 0;
+function showBanner(text) {
+  banner.textContent = text;
+  banner.hidden = false;
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => { banner.hidden = true; }, t.banner_seconds * 1000);
+}
+function handleEvents() {
+  for (const e of world.events) {
+    if (e.type === 'goal') showBanner(`Day ${t.target_days} reached: your garden made it. Keep growing; it's a sandbox from here.`);
+    if (e.type === 'guard') showBanner('Everything died, so one fresh shrub has sprouted on the best soil. This only happens once.');
+  }
+  world.events.length = 0;
+}
+
 // ---- Frame loop
 let last = performance.now();
 function frame(now) {
@@ -125,7 +143,8 @@ function frame(now) {
   render(ctx, world, cam, view);
   view.hover = tileUnder(view.mouse.x, view.mouse.y); // the world moves under a still cursor too
   updateTooltip(tip, world, view);
-  hud.textContent = `tick ${world.tick} · ${speedOf(clock) ? speedOf(clock) + '×' : 'paused'}`;
+  updateInfoBar(hud, world, speedOf(clock));
+  handleEvents();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -18,3 +18,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-05 | Need level = emptiest resource as %; health falls below `min`, holds `min`..`base`, recovers at `base`+; growth 0 below `base`, linear to full at `optimal` | #21 "no health loss above min"; one scarce need limits the plant (Liebig) | #20 empty/not-empty rule |
 | 2026-12-05 | Last growth tier is the mature form: no age death in Tier 1 | No tier issue specifies old age or stagnation; revisit at playtest 1 | |
 | 2026-12-05 | Tiles regenerate only up to their type's `start` value; decay is the only way above it. Regen rates are one map, `tile_regen_per_tick` | Makes decay worth something (feeding the soil) and keeps regen data-driven per attribute | `tile_*_regen_per_tick` keys |
+| 2026-12-05 | First build has a days-survived target (`target_days`, 10); reaching it shows a banner and the game continues as a sandbox | Dan, 2026-12-05 | "no forced win" (2026-12-04) |
+| 2026-12-05 | View hotkeys Z/X/C/V, numbers N | 0-3 are speed; Q/E/WASD are camera | |
