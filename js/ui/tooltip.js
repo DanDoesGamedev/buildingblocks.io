@@ -2,6 +2,7 @@
 import { blockAt, blockRow } from '../sim/blocks.js';
 import { tileType } from '../sim/world.js';
 import { growthRate } from '../sim/plants.js';
+import { stageOf } from '../sim/stages.js';
 
 const OFFSET = 14;
 const MARGIN = 8;
@@ -43,7 +44,7 @@ export function tooltipLines(world, tile) {
   const type = tileType(world, tile);
   return [
     `<b>${type.name}</b> (${tile.x}, ${tile.y})`,
-    `Moisture ${n(tile.moisture)} / ${type.max.moisture}`,
+    `Moisture ${n(tile.moisture)} / ${type.max.moisture} ${stageText(world, 'moisture', tile.moisture)}`,
     `Nutrients ${n(tile.nutrients)} / ${type.max.nutrients}`,
     `Light ${n(tile.light * 100)}%`,
   ];
@@ -61,4 +62,9 @@ export function updateTooltip(el, world, view) {
   el.innerHTML = tooltipLines(world, tile).join('<br>');
   const p = placeTooltip(view.mouse.x, view.mouse.y, el.offsetWidth, el.offsetHeight, innerWidth, innerHeight);
   el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+}
+
+function stageText(world, attr, v) {
+  const s = stageOf(world, attr, v);
+  return s ? `<span class="stage">${s.icon} ${s.label}</span>` : '';
 }

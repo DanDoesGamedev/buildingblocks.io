@@ -16,7 +16,10 @@
     "flip_to": "grass",
     "flip_needs": {
       "moisture": {
-        "min": 45
+        "stage": [
+          "wet",
+          "very_wet"
+        ]
       },
       "nutrients": {
         "min": 45
@@ -48,7 +51,9 @@
     "reverts_to": "soil",
     "reverts_when": {
       "moisture": {
-        "max": 20
+        "stage": [
+          "very_dry"
+        ]
       },
       "nutrients": {
         "max": 15

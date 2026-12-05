@@ -1,7 +1,8 @@
 // Shared condition format for data rows (tile flips, creature needs, ...):
-//   { "<tile attribute>": { "min": n, "max": n }, "near_plant": true, "shaded": true }
-// Attribute rules may give min, max or both. allMet = every entry holds; anyMet = at least one does.
+//   { "<tile attribute>": { "min": n, "max": n, "stage": [ids] }, "near_plant": true, "shaded": true }
+// Attribute rules may give min, max and/or stage (one of the listed stage ids, #38). allMet = every entry holds; anyMet = at least one does.
 import { blockAt, blockRow } from './blocks.js';
+import { stageOf } from './stages.js';
 
 const SPECIAL = {
   // A plant on this tile or one of its 8 neighbours.
@@ -26,6 +27,7 @@ export function check(world, tile, key, rule) {
   if (SPECIAL[key]) return SPECIAL[key](world, tile, rule);
   const v = tile[key];
   if (v === undefined) throw new Error(`Unknown condition "${key}"`);
+  if (rule.stage && !rule.stage.includes(stageOf(world, key, v)?.id)) return false;
   return (rule.min === undefined || v >= rule.min) && (rule.max === undefined || v <= rule.max);
 }
 
