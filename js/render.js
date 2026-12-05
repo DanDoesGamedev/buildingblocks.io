@@ -30,4 +30,10 @@ export function render(ctx, world, cam, view) {
     ctx.fillStyle = shade(type.colour, 0.15 - wet * 0.3);
     ctx.fillRect(tile.x * size, tile.y * size, size - 1, size - 1);
   }
+
+  if (view.selected) {
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 2 / cam.zoom;
+    ctx.strokeRect(view.selected.x * size + 1, view.selected.y * size + 1, size - 3, size - 3);
+  }
 }

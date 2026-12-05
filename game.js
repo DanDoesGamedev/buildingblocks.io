@@ -5,45 +5,90 @@ import { createWorld, tileAt } from './js/sim/world.js';
 import { render } from './js/render.js';
 import { createClock, advance, setSpeed, speedOf } from './js/sim/clock.js';
 import { step } from './js/sim/step.js';
+import { createCamera, screenToTile, panBy, zoomAt, centreOn } from './js/camera.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+const hud = document.getElementById('hud');
 const data = await loadData();
 const t = data.tunables;
+const size = t.tile_size_px;
 
 let world = createWorld(data, Date.now() >>> 0);
-
-// Static camera centred on the grid (pan and zoom come with #15).
-const cam = { x: 0, y: 0, zoom: 1 };
-const view = { dpr: devicePixelRatio };
+const clock = createClock(t);
+const cam = createCamera();
+// view = per-frame UI state the renderer reads (never sim state).
+const view = { dpr: devicePixelRatio, selected: null, hover: null, mouse: { x: 0, y: 0 } };
 
 function resize() {
   view.dpr = devicePixelRatio;
   canvas.width = innerWidth * view.dpr;
   canvas.height = innerHeight * view.dpr;
-  const size = t.tile_size_px;
-  cam.x = (world.width * size) / 2 - innerWidth / 2 / cam.zoom;
-  cam.y = (world.height * size) / 2 - innerHeight / 2 / cam.zoom;
 }
 addEventListener('resize', resize);
 resize();
+centreOn(cam, (world.width * size) / 2, (world.height * size) / 2, innerWidth, innerHeight);
 
-const clock = createClock(t);
-const hud = document.getElementById('hud');
-
-// Hotkeys: each key maps to a handler. Speed: 0 pause, 1 = 1x, 2 = 2x, 3 = 4x.
+// ---- Keyboard: `keys` fire once on press; `held` is polled each frame (panning).
 const keys = {};
+const held = new Set();
 for (let i = 0; i < t.speed_steps.length; i++) keys[`Digit${i}`] = () => setSpeed(clock, i);
+const zoomCentre = steps => zoomAt(cam, steps, innerWidth / 2, innerHeight / 2, t);
+keys.KeyQ = keys.PageDown = () => zoomCentre(-1);
+keys.KeyE = keys.PageUp = () => zoomCentre(1);
+
 addEventListener('keydown', e => {
   if (e.target.closest?.('input, textarea')) return;
+  held.add(e.code);
   const handler = keys[e.code];
-  if (handler) { handler(e); e.preventDefault(); }
+  if (handler && !e.repeat) handler(e);
+  if (handler || e.code.startsWith('Key')) e.preventDefault();
 });
+addEventListener('keyup', e => held.delete(e.code));
+addEventListener('blur', () => held.clear());
 
+function panFromKeys(dt) {
+  const d = t.camera_pan_speed * dt;
+  const dx = (held.has('KeyD') ? d : 0) - (held.has('KeyA') ? d : 0);
+  const dy = (held.has('KeyS') ? d : 0) - (held.has('KeyW') ? d : 0);
+  if (dx || dy) panBy(cam, dx, dy);
+}
+
+// ---- Mouse: left click selects a tile, right-drag pans, wheel zooms at the cursor.
+const tileUnder = (sx, sy) => {
+  const p = screenToTile(cam, sx, sy, size);
+  return tileAt(world, p.x, p.y);
+};
+let rightDrag = null;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  if (e.button === 2) {
+    rightDrag = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+  } else if (e.button === 0) {
+    view.selected = tileUnder(e.clientX, e.clientY);
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  view.mouse = { x: e.clientX, y: e.clientY };
+  view.hover = tileUnder(e.clientX, e.clientY);
+  if (rightDrag) {
+    panBy(cam, rightDrag.x - e.clientX, rightDrag.y - e.clientY);
+    rightDrag = { x: e.clientX, y: e.clientY };
+  }
+});
+canvas.addEventListener('pointerup', e => { if (e.button === 2) rightDrag = null; });
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomAt(cam, -Math.sign(e.deltaY), e.clientX, e.clientY, t);
+}, { passive: false });
+
+// ---- Frame loop
 let last = performance.now();
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.25);
   last = now;
+  panFromKeys(dt);
   advance(clock, dt, t.ticks_per_second, () => step(world));
   render(ctx, world, cam, view);
   hud.textContent = `tick ${world.tick} · ${speedOf(clock) ? speedOf(clock) + '×' : 'paused'}`;
@@ -56,4 +101,6 @@ window.bb = {
   get world() { return world; },
   tile: (x, y) => tileAt(world, x, y),
   clock,
+  cam,
+  view,
 };
