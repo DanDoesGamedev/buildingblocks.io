@@ -11,6 +11,7 @@ export function produceSystem(world) {
     const g = blockRow(world, block.id).growth;
     const rule = g?.tiers[block.tier]?.produces;
     if (!rule || needLevel(world, block) < g.base) continue;
+    if (g.lifecycle && block.phase !== 'reproduce') continue; // #33 only the reproduce phase seeds
     block.produce = (block.produce ?? 0) + 1;
     if (block.produce < rule.every_ticks) continue;
     block.produce = 0;

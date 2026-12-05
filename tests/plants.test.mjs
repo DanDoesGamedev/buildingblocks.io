@@ -36,7 +36,8 @@ test('#19 no light: energy only drains', () => {
 });
 
 test('#19 a shrub left on one tile slowly depletes it', () => {
-  const { world, tile } = setup({ moisture: 60, nutrients: 50 });
+  const { world, tile, row } = setup({ moisture: 60, nutrients: 50 });
+  delete row.growth.lifecycle; // resources only: no old-age death (#33) during the run
   for (let i = 0; i < 2000; i++) step(world);
   assert.ok(tile.moisture < 60 - 5, `moisture ${tile.moisture}`);
   assert.ok(tile.nutrients < 50 - 5, `nutrients ${tile.nutrients}`);
@@ -103,4 +104,26 @@ test('#25 critical needs name each resource below min, and only those', () => {
   shrub.res.water = 0;
   shrub.res.food = (row.resources.food.max * (row.growth.min - 1)) / 100;
   assert.deepEqual(criticalNeeds(world, shrub).sort(), ['food', 'water']);
+});
+
+test('#33 old shrubs seed, go stagnant (no seeding, no recovery), then die of age', () => {
+  const data = loadData();
+  data.tunables.day_phases = [{ id: 'day', share: 1, light: 1 }];
+  const world = createWorld(data, 5);
+  for (const t of world.grid) Object.assign(t, { moisture: 0, nutrients: 0 }); // seeds will not sprout
+  const shrub = addBlock(world, 'shrub', 8, 6);
+  const row = world.data.blocks.find(r => r.id === 'shrub');
+  const life = row.growth.lifecycle;
+  shrub.tier = row.growth.tiers.length - 1;
+  const seeds = () => world.events.filter(e => e.type === 'produce').length;
+  let ticks = 0;
+  while (shrub.phase !== 'stagnant') { fill(shrub, row); step(world); ticks++; }
+  const seededWhileReproducing = seeds();
+  assert.ok(seededWhileReproducing > 0, 'seeded');
+  shrub.health = 50;
+  while (blockAt(world, 8, 6) === shrub) { fill(shrub, row); step(world); ticks++; }
+  assert.equal(seeds(), seededWhileReproducing, 'no seeds while stagnant');
+  assert.ok(shrub.health <= 50, 'no recovery while stagnant');
+  assert.equal(ticks, life.reproduce_ticks + life.stagnant_ticks + 1);
+  assert.ok(world.events.some(e => e.type === 'death' && e.cause === 'age'));
 });

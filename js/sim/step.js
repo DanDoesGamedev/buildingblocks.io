@@ -1,7 +1,7 @@
 // One sim tick: advance the tick, then run each rule (system) in this order.
 // New rules get their own module and a place in SYSTEMS, not code in step().
 import { lightSystem } from './daynight.js';
-import { resourceSystem, healthSystem, growthSystem } from './plants.js';
+import { resourceSystem, healthSystem, growthSystem, lifecycleSystem } from './plants.js';
 import { produceSystem, seedSystem } from './seeds.js';
 import { regenSystem } from './tiles.js';
 import { guardSystem } from './opening.js';
@@ -11,7 +11,7 @@ import { ageSystem } from './blocks.js';
 import { eventSystem } from './events.js';
 
 export const SYSTEMS = [
-  lightSystem, ageSystem, resourceSystem, healthSystem, growthSystem, produceSystem, seedSystem, regenSystem,
+  lightSystem, ageSystem, resourceSystem, healthSystem, growthSystem, lifecycleSystem, produceSystem, seedSystem, regenSystem,
   eventSystem, guardSystem, scoreSystem, collapseSystem,
 ];
 

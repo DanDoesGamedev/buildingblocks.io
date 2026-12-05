@@ -29,7 +29,9 @@ export function tooltipLines(world, tile) {
     if (row.growth) {
       const tier = row.growth.tiers[block.tier];
       const last = block.tier === row.growth.tiers.length - 1;
-      lines.push(`Tier ${tier.id} · ${last ? 'mature' : `growth ${n((block.progress / tier.ticks) * 100)}%`}`);
+      const stage = block.phase && block.phase !== 'growing' ? block.phase : 'mature';
+      lines.push(`Tier ${tier.id} · ${last ? stage : `growth ${n((block.progress / tier.ticks) * 100)}%`}`);
+      if (row.growth.lifecycle) lines.push(`Age ${(block.age / world.data.tunables.ticks_per_day).toFixed(1)} days`);
       if (!last) lines.push(`Growth rate ${n(growthRate(world, block) * 100)}%`);
     }
     if (row.sprouts_into) {

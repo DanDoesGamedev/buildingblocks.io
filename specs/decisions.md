@@ -21,3 +21,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-05 | First build has a days-survived target (`target_days`, 10); reaching it shows a banner and the game continues as a sandbox | Dan, 2026-12-05 | "no forced win" (2026-12-04) |
 | 2026-12-05 | View hotkeys Z/X/C/V, numbers N | 0-3 are speed; Q/E/WASD are camera | |
 | 2026-12-05 | Collapse needs the guard spent; a seed only counts as hope if some free tile (its own or a drag target) meets its non-light sprout needs | The player can still save a game by dragging a seed; light returns each morning | |
+| 2026-12-05 | Shrubs now die of age: reproduce 1200 ticks, stagnant 480, then death (`growth.lifecycle`) | #33 | "Last growth tier is the mature form: no age death in Tier 1" |

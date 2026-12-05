@@ -53,7 +53,7 @@ export function criticalNeeds(world, block) {
 // #20 + #21 Health, using the row's growth thresholds when it has them:
 //   need below min      -> health falls
 //   need min..base      -> health holds
-//   need base and above -> health recovers
+//   need base and above -> health recovers (not while stagnant, #33)
 // A row without growth thresholds falls only when a resource is empty.
 export function healthSystem(world) {
   const t = world.data.tunables;
@@ -65,7 +65,7 @@ export function healthSystem(world) {
     const base = row.growth?.base ?? 0;
     let delta = 0;
     if (need <= 0 || need < min) delta = -t.health_loss_per_tick;
-    else if (need >= base) delta = t.health_gain_per_tick;
+    else if (need >= base && block.phase !== 'stagnant') delta = t.health_gain_per_tick;
     block.health = clamp(block.health + delta, 0, row.max_health);
     if (block.health <= 0) kill(world, block);
   }
@@ -97,11 +97,39 @@ export function growthSystem(world) {
 
 // #23 Death: the block is removed and its decay feeds the tile it stood on
 // (row.decay_nutrients, else tunables.decay_nutrients_on_death), capped at the tile type's max.
-export function kill(world, block) {
+export function kill(world, block, cause = 'starved') {
   removeBlock(world, block);
   const tile = tileAt(world, block.x, block.y);
   const row = blockRow(world, block.id);
   const decay = row.decay_nutrients ?? world.data.tunables.decay_nutrients_on_death;
   tile.nutrients = Math.min(tileType(world, tile).max.nutrients, tile.nutrients + decay);
-  world.events.push({ type: 'death', tick: world.tick, id: block.id, x: block.x, y: block.y });
+  world.events.push({ type: 'death', tick: world.tick, id: block.id, x: block.x, y: block.y, cause });
+}
+
+// #33 Lifecycle, for rows with growth.lifecycle { reproduce_ticks, stagnant_ticks }:
+//   growing   -> until the last growth tier
+//   reproduce -> reproduce_ticks: the tier's `produces` rule runs
+//   stagnant  -> stagnant_ticks: no reproducing, no health recovery, drains continue
+//   then death from old age (decay as usual).
+// Rows without lifecycle stay mature for ever (Tier 1 behaviour).
+export function lifecycleSystem(world) {
+  for (const block of allBlocks(world)) {
+    const g = blockRow(world, block.id).growth;
+    const life = g?.lifecycle;
+    if (!life) continue;
+    if (block.phase === undefined) block.phase = 'growing';
+    if (block.phase === 'growing') {
+      if (block.tier === g.tiers.length - 1) enterPhase(world, block, 'reproduce');
+      continue;
+    }
+    block.phaseTicks++;
+    if (block.phase === 'reproduce' && block.phaseTicks >= life.reproduce_ticks) enterPhase(world, block, 'stagnant');
+    else if (block.phase === 'stagnant' && block.phaseTicks >= life.stagnant_ticks) kill(world, block, 'age');
+  }
+}
+
+export function enterPhase(world, block, phase) {
+  block.phase = phase;
+  block.phaseTicks = 0;
+  world.events.push({ type: 'phase', tick: world.tick, phase, id: block.id, x: block.x, y: block.y });
 }
