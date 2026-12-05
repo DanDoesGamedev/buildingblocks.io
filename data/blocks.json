@@ -5,7 +5,8 @@
     "category": "plant",
     "colour": "#6fbf5a",
     "placeable_on": [
-      "soil"
+      "soil",
+      "grass"
     ],
     "max_health": 100,
     "resources": {
@@ -69,7 +70,8 @@
     "colour": "#3f8f3a",
     "shape": "square",
     "placeable_on": [
-      "soil"
+      "soil",
+      "grass"
     ],
     "impassable": true,
     "draggable": false,
@@ -130,7 +132,8 @@
     "category": "seed",
     "colour": "#c9a66b",
     "placeable_on": [
-      "soil"
+      "soil",
+      "grass"
     ],
     "sprouts_into": "shrub",
     "sprout_needs": {

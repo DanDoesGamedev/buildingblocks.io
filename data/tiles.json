@@ -3,9 +3,58 @@
     "id": "soil",
     "name": "Soil",
     "colour": "#5a4030",
-    "start": { "moisture": 60, "nutrients": 50 },
-    "max": { "moisture": 100, "nutrients": 100 },
+    "start": {
+      "moisture": 60,
+      "nutrients": 50
+    },
+    "max": {
+      "moisture": 100,
+      "nutrients": 100
+    },
     "growth_mult": 1.0,
-    "placeable": true
+    "placeable": true,
+    "flip_to": "grass",
+    "flip_needs": {
+      "moisture": {
+        "min": 45
+      },
+      "nutrients": {
+        "min": 45
+      },
+      "light": {
+        "min": 0.5
+      },
+      "near_plant": true
+    },
+    "flip_ticks": 96,
+    "flip_spend": {
+      "nutrients": 5
+    }
+  },
+  {
+    "id": "grass",
+    "name": "Grass",
+    "colour": "#4f7a35",
+    "start": {
+      "moisture": 50,
+      "nutrients": 50
+    },
+    "max": {
+      "moisture": 100,
+      "nutrients": 100
+    },
+    "growth_mult": 1.25,
+    "placeable": true,
+    "reverts_to": "soil",
+    "reverts_when": {
+      "moisture": {
+        "max": 20
+      },
+      "nutrients": {
+        "max": 15
+      },
+      "shaded": true
+    },
+    "revert_ticks": 120
   }
 ]
