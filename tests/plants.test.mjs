@@ -42,3 +42,29 @@ test('#19 a shrub left on one tile slowly depletes it', () => {
   assert.ok(tile.nutrients < 50 - 5, `nutrients ${tile.nutrients}`);
   assert.ok(blockAt(world, 4, 4), 'still there');
 });
+
+// Data with a single always-on phase, e.g. permanent night (light 0) or permanent day (light 1).
+function oneLightData(light) {
+  const data = loadData();
+  data.tunables.day_phases = [{ id: light ? 'day' : 'night', share: 1, light }];
+  return data;
+}
+
+test('#20 a shrub in permanent night dies and is removed', () => {
+  const world = createWorld(oneLightData(0), 5);
+  Object.assign(tileAt(world, 4, 4), { moisture: 90, nutrients: 90 });
+  addBlock(world, 'shrub', 4, 4);
+  let ticks = 0;
+  while (blockAt(world, 4, 4) && ticks < 5000) { step(world); ticks++; }
+  assert.equal(blockAt(world, 4, 4), null, 'dead and gone');
+  assert.ok(world.events.some(e => e.type === 'death' && e.x === 4 && e.y === 4));
+});
+
+test('#20 a hurt shrub on a rich tile in daylight recovers', () => {
+  const world = createWorld(oneLightData(1), 5);
+  Object.assign(tileAt(world, 4, 4), { moisture: 90, nutrients: 90 });
+  const shrub = addBlock(world, 'shrub', 4, 4);
+  shrub.health = 40;
+  for (let i = 0; i < 100; i++) step(world);
+  assert.ok(shrub.health > 40, `health ${shrub.health}`);
+});
